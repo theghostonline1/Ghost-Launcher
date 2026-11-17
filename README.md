@@ -1,6 +1,6 @@
 # Ghost Launcher
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Support_this_project-8466FF?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://buymeacoffee.com/theghostonline) [![Ko-fi](https://img.shields.io/badge/Ko--fi-8466FF?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/theghostonline) [![Discord](https://img.shields.io/badge/Discord-theghostonline-8466FF?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/PU9Er858Qp)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Support_this_project-8466FF?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://buymeacoffee.com/theghostonline) [![Ko-fi](https://img.shields.io/badge/Ko--fi-8466FF?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/theghostonline) [![Discord](https://img.shields.io/badge/Discord-%23ghost--launcher-8466FF?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/U9zkVYfJMN)
 
 Every theghostonline app on your PS5, in one place. Pick one from the deck, press
 Install, and it downloads, checks and installs itself. Updates show up on their own.
@@ -67,7 +67,7 @@ If Ghost Launcher saves you a trip to the computer, you can buy me a coffee.
 <a href="https://buymeacoffee.com/theghostonline"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-violet.png" alt="Buy Me a Coffee" height="50"></a> <a href="https://ko-fi.com/theghostonline"><img src="https://theghostonline.dev/assets/img/kofi-button.png" alt="Support on Ko-fi" height="50"></a>
 
 Can't donate? A star or a bug report with your firmware helps too.
-Every release gets posted on Discord, and it's the quickest place to get help: [Discord](https://discord.gg/PU9Er858Qp).
+Every release gets posted on Discord, and it's the quickest place to get help: [#ghost-launcher](https://discord.gg/U9zkVYfJMN).
 
 ## Credits
 

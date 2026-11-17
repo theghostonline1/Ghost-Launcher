@@ -133,7 +133,7 @@ footer {{ margin:70px 0 40px; display:flex; gap:12px; flex-wrap:wrap; color:var(
     <div class="btns">
       <a class="btn main" href="{download}">Download{e(version)}</a>
       <a class="btn" href="{FORGE}/{e(store['repo'])}">Source</a>
-      <a class="btn" href="https://discord.gg/PU9Er858Qp">Discord</a>
+      <a class="btn" href="https://discord.gg/U9zkVYfJMN">Discord</a>
     </div>
   </div>
 </section>
