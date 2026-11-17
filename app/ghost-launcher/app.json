@@ -1,0 +1,29 @@
+{
+  "$schema": "../../ps5-react/app.schema.json",
+  "titleId": "PPSA99490",
+  "contentId": "UP9000-PPSA99490_00-GHOSTLAUNCHER000",
+  "name": "Ghost Launcher",
+  "version": "01.000.000",
+  "render": {
+    "width": 1920,
+    "height": 1080
+  },
+  "surface": {
+    "width": 1920,
+    "height": 1080
+  },
+  "timeoutSeconds": 0,
+  "stage": true,
+  "textFonts": [
+    "emoji",
+    "symbols"
+  ],
+  "jsIntrinsics": [
+    "date"
+  ],
+  "networking": true,
+  "filesystemAccess": "console",
+  "resources": [
+    "data"
+  ]
+}

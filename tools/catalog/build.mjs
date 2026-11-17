@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+// Copyright (C) 2026 theghostonline
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Builds out/catalog.json from catalog.src.json and the live releases on theghostonline.dev:
+// tags, dates, sizes, download counts, SHA-256 from each release's SHA256SUMS, and the
+// contentVersion and title ID inside each app zip (read with HTTP Range, cached by SHA-256).
+// Usage: node tools/catalog/build.mjs [--offline]   (sign afterwards with sign.mjs)
+import {createHash} from 'node:crypto';
+import {existsSync} from 'node:fs';
+import {mkdir, readFile, writeFile, copyFile, readdir} from 'node:fs/promises';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {readZipEntry} from './zipmeta.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUT = join(HERE, 'out');
+const CACHE = join(HERE, '.cache');
+const ART = join(HERE, 'art');
+const KEEP_RELEASES = 8;
+const src = JSON.parse(await readFile(join(HERE, 'catalog.src.json'), 'utf8'));
+const UA = {'User-Agent': 'ghost-launcher-catalog'};
+
+async function api(path) {
+  const response = await fetch(`${src.forge}/api/v1${path}`, {headers: UA});
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  return response.json();
+}
+
+export function glob(pattern, name) {
+  const re = new RegExp('^' + pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+  return re.test(name);
+}
+
+export function parseSums(text) {
+  const sums = {};
+  for (const line of text.split('\n')) {
+    const m = /^([0-9a-f]{64})\s+\*?(\S+)\s*$/.exec(line.trim());
+    if (m) sums[m[2]] = m[1];
+  }
+  return sums;
+}
+
+function trimNotes(body) {
+  const text = (body || '').replace(/\r/g, '').trim();
+  return text.length > 2400 ? text.slice(0, 2400).replace(/\s+\S*$/, '') + ' ...' : text;
+}
+
+const zipCache = existsSync(join(CACHE, 'zipmeta.json')) ? JSON.parse(await readFile(join(CACHE, 'zipmeta.json'), 'utf8')) : {};
+
+async function appMeta(asset) {
+  if (zipCache[asset.sha256]) return zipCache[asset.sha256];
+  const bytes = await readZipEntry(asset.url, asset.size, 'sce_sys/param.json');
+  if (!bytes) return null;
+  const param = JSON.parse(bytes.toString('utf8'));
+  const meta = {titleId: param.titleId || null, contentVersion: param.contentVersion || null,
+    name: param.localizedParameters?.['en-US']?.titleName || param.localizedParameters?.defaultLanguage && param.localizedParameters[param.localizedParameters.defaultLanguage]?.titleName || null};
+  zipCache[asset.sha256] = meta;
+  return meta;
+}
+
+async function releasesOf(entry) {
+  const list = await api(`/repos/${entry.repo}/releases?limit=${KEEP_RELEASES + 2}`);
+  if (!list) return [];
+  const out = [];
+  for (const release of list.filter(r => !r.draft).slice(0, KEEP_RELEASES)) {
+    const sumsAsset = release.assets.find(a => a.name === 'SHA256SUMS');
+    const sums = sumsAsset ? parseSums(await (await fetch(sumsAsset.browser_download_url, {headers: UA})).text()) : {};
+    const assets = [];
+    for (const a of release.assets) {
+      if (a.name === 'SHA256SUMS') continue;
+      const recipe = (entry.assets || []).find(r => glob(r.match, a.name));
+      if (!recipe) { console.warn(`  ${entry.id} ${release.tag_name}: ${a.name} matches no recipe, left out`); continue; }
+      if (recipe.install === 'skip') continue;
+      const asset = {name: a.name, url: a.browser_download_url, size: a.size, sha256: sums[a.name] || null,
+        install: recipe.install};
+      for (const key of ['slot', 'autoload', 'engine', 'why', 'owns']) if (recipe[key] !== undefined) asset[key] = recipe[key];
+      if (!asset.sha256) console.warn(`  ${entry.id} ${release.tag_name}: ${a.name} has no SHA-256, not installable`);
+      if (asset.install === 'app' && asset.sha256) {
+        try {
+          const meta = await appMeta(asset);
+          if (meta) { asset.titleId = meta.titleId; asset.contentVersion = meta.contentVersion; }
+        } catch (error) { console.warn(`  ${entry.id} ${release.tag_name}: param.json unreadable (${error.message})`); }
+      }
+      assets.push(asset);
+    }
+    out.push({
+      tag: release.tag_name,
+      pre: !!release.prerelease,
+      date: release.published_at,
+      notes: trimNotes(release.body),
+      downloads: release.assets.reduce((n, a) => n + (a.download_count || 0), 0),
+      assets,
+    });
+  }
+  return out;
+}
+
+async function artFor(id) {
+  const dir = join(ART, id);
+  if (!existsSync(dir)) return null;
+  const art = {};
+  for (const file of await readdir(dir)) {
+    const m = /^(icon|hero|logo|shot\d+)\.(png|jpg)$/.exec(file);
+    if (!m) continue;
+    const bytes = await readFile(join(dir, file));
+    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
+    await mkdir(join(OUT, 'art', id), {recursive: true});
+    await copyFile(join(dir, file), join(OUT, 'art', id, file));
+    const url = `art/${id}/${file}?v=${hash}`;
+    if (m[1].startsWith('shot')) (art.shots ||= []).push(url);
+    else art[m[1]] = url;
+  }
+  if (art.shots) art.shots.sort();
+  return art;
+}
+
+const previous = existsSync(join(OUT, 'catalog.json')) ? JSON.parse(await readFile(join(OUT, 'catalog.json'), 'utf8')) : null;
+await mkdir(OUT, {recursive: true});
+await mkdir(CACHE, {recursive: true});
+
+const apps = [];
+for (const entry of src.apps) {
+  console.log(`${entry.id}`);
+  const releases = await releasesOf(entry);
+  const {assets, ...fields} = entry;
+  apps.push({...fields, art: await artFor(entry.id), releases});
+}
+const storeReleases = await releasesOf({...src.store, assets: [{match: src.store.asset, install: 'app'}]});
+const catalog = {
+  schema: src.schema,
+  sequence: (previous?.sequence || 0) + 1,
+  generated: new Date().toISOString(),
+  forge: src.forge,
+  site: src.site,
+  lanes: src.lanes,
+  featured: src.featured,
+  store: {...src.store, art: await artFor(src.store.id), releases: storeReleases},
+  apps,
+  soon: src.soon,
+};
+await writeFile(join(CACHE, 'zipmeta.json'), JSON.stringify(zipCache, null, 1));
+await writeFile(join(OUT, 'catalog.json'), JSON.stringify(catalog));
+console.log(`catalog: ${apps.length} projects, sequence ${catalog.sequence}, ${JSON.stringify(catalog).length} bytes`);

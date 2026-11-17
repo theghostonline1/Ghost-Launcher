@@ -1,0 +1,596 @@
+{
+  "schema": 1,
+  "forge": "https://theghostonline.dev",
+  "site": "https://theghostonline.dev/launcher",
+  "store": {
+    "id": "Ghost-Launcher",
+    "repo": "theghostonline/Ghost-Launcher",
+    "titleId": "PPSA99490",
+    "asset": "Ghost-Launcher-PPSA99490.zip"
+  },
+  "lanes": [
+    {
+      "id": "apps",
+      "name": "Apps"
+    },
+    {
+      "id": "vr",
+      "name": "PS VR2"
+    },
+    {
+      "id": "online",
+      "name": "Online"
+    }
+  ],
+  "featured": [
+    "Ghost-VR",
+    "Ghost-Stream",
+    "Hitman-PS5",
+    "Ghost-Play",
+    "007-First-Light-PS5",
+    "PS5-LZ4-Compression"
+  ],
+  "apps": [
+    {
+      "id": "Ghost-VR",
+      "repo": "theghostonline/Ghost-VR",
+      "name": "Ghost VR",
+      "lane": "vr",
+      "kind": "app",
+      "titleId": "PPSA99480",
+      "wash": [
+        "#8466ff",
+        "#3d7dff"
+      ],
+      "tagline": "PS4 PS VR, PC VR, flat PC and Quest games on PS VR2, from one app.",
+      "about": [
+        "Play PS4 PS VR games, PC VR games, flat PC games in VR and Quest games on PS VR2. One app holds your whole VR library: install, play and say what works, all from the console.",
+        "It streams to and from the headset too, and wheels and flight sticks work."
+      ],
+      "highlights": [
+        "Astro Bot Rescue Mission, Half-Life: Alyx and RESIDENT EVIL 7 built in",
+        "PS4 PS VR games through TGOVR: head tracking, Sense in place of Move and Aim",
+        "PC VR games like Beat Saber and Pistol Whip",
+        "Flat PC games in VR with UEVR and REFramework",
+        "Quest games through Venture"
+      ],
+      "needs": [
+        {
+          "check": "pm"
+        },
+        {
+          "check": "smp"
+        },
+        {
+          "info": "PS VR2 and its Sense controllers"
+        },
+        {
+          "info": "PS4 games run best on 13.60"
+        }
+      ],
+      "assets": [
+        {
+          "match": "Ghost-VR-PPSA99480.zip",
+          "install": "app"
+        },
+        {
+          "match": "tgovr.elf",
+          "install": "payload",
+          "slot": "tgovr",
+          "autoload": "recommended"
+        },
+        {
+          "match": "GhostVR-Wireless-*.apk",
+          "install": "skip",
+          "why": "For your Quest"
+        },
+        {
+          "match": "venture-*.zip",
+          "install": "skip",
+          "why": "Ghost VR downloads this itself"
+        },
+        {
+          "match": "runtime-*.zip",
+          "install": "skip",
+          "why": "Ghost VR downloads this itself"
+        }
+      ],
+      "selfUpdates": true,
+      "links": {
+        "discord": "https://discord.gg/EDgef9yqbF",
+        "manual": "https://theghostonline.dev/manual/ghost-vr/"
+      }
+    },
+    {
+      "id": "PS5VR",
+      "repo": "theghostonline/PS5VR",
+      "name": "PS5VR",
+      "lane": "vr",
+      "kind": "app",
+      "titleId": "PPSA99177",
+      "wash": [
+        "#2f7fe0",
+        "#5ad1ff"
+      ],
+      "tagline": "A VR video player for PS VR2. 180, 360, 3D and up to 8K.",
+      "about": [
+        "A VR video player for PS VR2. 180 and 360 video, 3D side by side and top bottom, spatial video and 3D Blu-ray, plus flat films on a big virtual screen.",
+        "It decodes on the PS5's own video hardware up to 8K and shows it in the headset at 120 Hz."
+      ],
+      "highlights": [
+        "Hardware decoding up to 8K",
+        "Smooth motion fills in frames for 8K60",
+        "3D Blu-ray rips play start to finish"
+      ],
+      "needs": [
+        {
+          "check": "smp"
+        },
+        {
+          "info": "PS VR2"
+        }
+      ],
+      "assets": [
+        {
+          "match": "PPSA99177.zip",
+          "install": "app"
+        },
+        {
+          "match": "ps5vr-helper.elf",
+          "install": "skip",
+          "why": "The app starts its own helper"
+        }
+      ],
+      "links": {
+        "discord": "https://discord.gg/AX9BWKN47t"
+      }
+    },
+    {
+      "id": "Ghost-Play",
+      "repo": "theghostonline/Ghost-Play",
+      "name": "Ghost Play",
+      "lane": "apps",
+      "kind": "app",
+      "titleId": "PPSA99461",
+      "wash": [
+        "#8466ff",
+        "#d04dff"
+      ],
+      "tagline": "A media player for your files, shares, media servers, IPTV and torrents, with 4K HDR.",
+      "about": [
+        "Your files, shares, media servers, IPTV and torrents in one app, with 4K HDR decoded on the console's own video hardware.",
+        "Jellyfin, Emby and Plex keep your place in sync, and Stremio addons work too."
+      ],
+      "highlights": [
+        "4K HDR10 and 5.1 on the PS5's video decoder",
+        "SMB, NFS, SFTP, WebDAV and DLNA",
+        "Back up the disc in your PS5's drive, experimental"
+      ],
+      "needs": [
+        {
+          "check": "smp"
+        }
+      ],
+      "assets": [
+        {
+          "match": "Ghost-Play-PPSA99461.zip",
+          "install": "app"
+        },
+        {
+          "match": "Send-to-Ghost-Play.zip",
+          "install": "skip",
+          "why": "A browser extension for your PC"
+        }
+      ],
+      "links": {
+        "discord": "https://discord.gg/rN3tCeffvj"
+      }
+    },
+    {
+      "id": "Ghost-Stream",
+      "repo": "theghostonline/Ghost-Stream",
+      "name": "Ghost Stream",
+      "lane": "apps",
+      "kind": "app",
+      "titleId": "PPSA99460",
+      "wash": [
+        "#ff6f91",
+        "#7b4dff"
+      ],
+      "tagline": "Stream your PS5 to a PC, a Mac or OBS, encoded on the console's own hardware.",
+      "about": [
+        "Stream whatever is on screen to a PC, a Mac or OBS on your network. It uses the console's own capture and video encoder, so your game runs as it normally does.",
+        "Viewers for Windows, macOS and Linux decode on your GPU. OBS takes the console as a Media Source."
+      ],
+      "highlights": [
+        "H.264 up to 4K60, HEVC at 1080p, 1440p and 4K60",
+        "Game audio as AAC",
+        "About 25 to 45 ms to your screen on a wired network",
+        "Works while PS VR2 is in use"
+      ],
+      "needs": [
+        {
+          "check": "pm"
+        },
+        {
+          "check": "smp"
+        },
+        {
+          "info": "A PC, a Mac or OBS on your network"
+        }
+      ],
+      "assets": [
+        {
+          "match": "Ghost-Stream-PPSA99460.zip",
+          "install": "app"
+        },
+        {
+          "match": "ps5stream-engine.elf",
+          "install": "payload",
+          "slot": "ps5stream-engine",
+          "autoload": "no",
+          "engine": true
+        },
+        {
+          "match": "Ghost-Stream-Viewer-*.zip",
+          "install": "skip",
+          "why": "Viewers for your computer"
+        }
+      ],
+      "links": {
+        "discord": "https://discord.gg/WnNhzrUYE2"
+      }
+    },
+    {
+      "id": "Nuvio-PS5",
+      "repo": "theghostonline/Nuvio-PS5",
+      "name": "Nuvio PS5",
+      "lane": "apps",
+      "kind": "app",
+      "titleId": "PPSA99176",
+      "wash": [
+        "#7b4dff",
+        "#2fd4c0"
+      ],
+      "tagline": "Nuvio as a PS5 app, with its own 4K HDR player.",
+      "about": [
+        "The full Nuvio TV interface as a PS5 app. When you press play, the stream opens in a native player built for the console's own video hardware: 4K HDR, lossless audio and every subtitle format.",
+        "When the film ends you're back where you were, with your progress saved."
+      ],
+      "highlights": [
+        "Hardware HEVC and H.264 up to 4K, with HDR10",
+        "Updates install from inside Nuvio",
+        "Audio delay and controller vibration in the player"
+      ],
+      "needs": [
+        {
+          "check": "smp"
+        },
+        {
+          "info": "Your Nuvio account"
+        }
+      ],
+      "assets": [
+        {
+          "match": "PPSA99176.zip",
+          "install": "app"
+        },
+        {
+          "match": "nuvio-ps5.elf",
+          "install": "skip",
+          "why": "The one-time installer. The store installs the app directly"
+        }
+      ],
+      "selfUpdates": true,
+      "detect": {
+        "versionFile": "nuvio-service.version"
+      },
+      "links": {
+        "discord": "https://discord.gg/8ZDqsS6tkA"
+      }
+    },
+    {
+      "id": "PS5-Game-Updater",
+      "repo": "theghostonline/PS5-Game-Updater",
+      "name": "Game Updater",
+      "lane": "apps",
+      "kind": "app",
+      "titleId": "PPSA99440",
+      "wash": [
+        "#14b8a6",
+        "#2f7fe0"
+      ],
+      "tagline": "Update your installed games on the console, with a backport when a game needs newer firmware.",
+      "about": [
+        "Update your installed PS5 games in a few taps, entirely on the console. Pick a game, and it finds the newest official update, downloads it and installs it.",
+        "When the newest update needs a firmware higher than yours, it applies a small backport so the update still installs."
+      ],
+      "highlights": [
+        "Pick any version of a game, or the newest that runs on your firmware",
+        "A warning before installing when space is low",
+        "Works from a web page on your PC too"
+      ],
+      "needs": [
+        {
+          "check": "pm"
+        },
+        {
+          "check": "smp"
+        }
+      ],
+      "assets": [
+        {
+          "match": "Game-Updater-PPSA99440.zip",
+          "install": "app"
+        },
+        {
+          "match": "game-updater.elf",
+          "install": "payload",
+          "slot": "game-updater",
+          "autoload": "no",
+          "engine": true
+        }
+      ],
+      "links": {
+        "discord": "https://discord.gg/PU9Er858Qp"
+      },
+      "hold": "Needs fpkg on 13.60",
+      "holdNote": "Game updates install as packages, and 13.60 can't install those yet. It opens up here once 13.60 has fpkg."
+    },
+    {
+      "id": "PS5-LZ4-Compression",
+      "repo": "theghostonline/PS5-LZ4-Compression",
+      "name": "LZ4 Compression",
+      "lane": "apps",
+      "kind": "app",
+      "titleId": "PPSA99420",
+      "wash": [
+        "#2fa862",
+        "#0f6b3a"
+      ],
+      "tagline": "Shrink your installed games right on the console.",
+      "about": [
+        "Shrink your PS5 games on the console itself. Pick a game and it packs the game data into LZ4 asset packs that APR-EMU reads while the game runs.",
+        "Every file gets checked before anything's deleted."
+      ],
+      "highlights": [
+        "LZ4 asset packs for games that use AMPR",
+        ".ffpfsc compression for everything else",
+        "Validate, repair, copy and move games"
+      ],
+      "needs": [
+        {
+          "check": "pm"
+        },
+        {
+          "check": "smp"
+        }
+      ],
+      "assets": [
+        {
+          "match": "LZ4-Compression-PPSA99420.zip",
+          "install": "app"
+        },
+        {
+          "match": "lz4-compression.elf",
+          "install": "payload",
+          "slot": "lz4-compression",
+          "autoload": "no",
+          "engine": true
+        }
+      ],
+      "selfUpdates": true,
+      "links": {
+        "discord": "https://discord.gg/AgBSm7JqjS"
+      }
+    },
+    {
+      "id": "Hitman-PS5",
+      "repo": "theghostonline/Hitman-PS5",
+      "name": "HITMAN 3 Online",
+      "lane": "online",
+      "kind": "app",
+      "wash": [
+        "#e3313a",
+        "#7a1118"
+      ],
+      "tagline": "HITMAN 3 online on a jailbroken PS5, with the server running on the console.",
+      "about": [
+        "HITMAN World of Assassination online again, with no IOI servers involved and no PC needed. The server runs on the console as two payloads, and the app starts them, shows what they're doing and sends a report when something's wrong.",
+        "The online hub, menus, missions, scoring and progression all work."
+      ],
+      "highlights": [
+        "Story, Destinations, Campaigns, Career and Freelancer",
+        "Score, XP and mastery save and stick",
+        "Start the server from the app, or with the console",
+        "Runs with the PC switched off"
+      ],
+      "needs": [
+        {
+          "check": "pm"
+        },
+        {
+          "check": "smp"
+        },
+        {
+          "check": "game",
+          "titleIds": [
+            "PPSA16387",
+            "PPSA16388",
+            "PPSA02124"
+          ],
+          "label": "HITMAN 3 installed"
+        },
+        {
+          "info": "Game version 01.017.000 or 01.041.000"
+        }
+      ],
+      "assets": [
+        {
+          "match": "Hitman-PS5-PPSA99493.zip",
+          "install": "app"
+        },
+        {
+          "match": "hitman-server-*.elf",
+          "install": "payload",
+          "slot": "hitman-server",
+          "autoload": "no",
+          "engine": true
+        },
+        {
+          "match": "hitman-qjs-*.elf",
+          "install": "payload",
+          "slot": "hitman-qjs",
+          "autoload": "no",
+          "engine": true
+        },
+        {
+          "match": "hitman-ps5-src-*.zip",
+          "install": "skip"
+        },
+        {
+          "match": "hitman-ps5-backend-*",
+          "install": "skip",
+          "why": "The old PC server"
+        }
+      ],
+      "links": {
+        "discord": "https://discord.gg/J7mgmJkA9h"
+      },
+      "titleId": "PPSA99493"
+    },
+    {
+      "id": "007-First-Light-PS5",
+      "repo": "theghostonline/007-First-Light-PS5",
+      "name": "007 First Light Online",
+      "lane": "online",
+      "kind": "app",
+      "wash": [
+        "#f0cd72",
+        "#a87a25"
+      ],
+      "tagline": "TacSim, challenges and leaderboards in 007 First Light, with the server inside the payload.",
+      "about": [
+        "007 First Light online on a jailbroken PS5, with no IOI servers involved and no PC needed. The whole backend runs in one payload, and the app starts it and shows what it's doing.",
+        "TacSim, challenges, the Intel shop and leaderboards all work."
+      ],
+      "highlights": [
+        "TacSim escalations, operations and activities",
+        "Challenges, Intel shop and inventory",
+        "Leaderboards, with your best score ranked in",
+        "Start the server from the app, or with the console"
+      ],
+      "needs": [
+        {
+          "check": "pm"
+        },
+        {
+          "check": "smp"
+        },
+        {
+          "check": "game",
+          "titleIds": [
+            "PPSA11386"
+          ],
+          "label": "007 First Light installed"
+        },
+        {
+          "info": "Game version 01.018.000"
+        }
+      ],
+      "assets": [
+        {
+          "match": "007-First-Light-PS5-PPSA99494.zip",
+          "install": "app"
+        },
+        {
+          "match": "bond-server-*.elf",
+          "install": "payload",
+          "slot": "bond-server",
+          "autoload": "no",
+          "engine": true
+        },
+        {
+          "match": "007-ps5-src-*.zip",
+          "install": "skip"
+        },
+        {
+          "match": "007-ps5-backend-*",
+          "install": "skip",
+          "why": "The old PC server"
+        }
+      ],
+      "links": {
+        "discord": "https://discord.gg/zsVvzh3SBm"
+      },
+      "titleId": "PPSA99494"
+    },
+    {
+      "id": "GT7-PS5",
+      "repo": "theghostonline/GT7-PS5",
+      "name": "Gran Turismo 7 Online",
+      "short": "GT7 Online",
+      "lane": "online",
+      "kind": "app",
+      "wash": [
+        "#3d7dff",
+        "#ec3446"
+      ],
+      "tagline": "Gran Turismo 7 online on a jailbroken PS5, with the server running on the console.",
+      "about": [
+        "Gran Turismo 7 online with no PC needed. One payload patches the game and runs the online side on the console, and the app starts it and shows what it's doing.",
+        "You get signed in, your career saves to the PS5 and the online menus work. Racing other people isn't in yet."
+      ],
+      "highlights": [
+        "Signs in online, no error codes",
+        "Online career saves to the PS5",
+        "Used car and legend car dealerships",
+        "Start the server from the app, or with the console"
+      ],
+      "needs": [
+        {
+          "check": "pm"
+        },
+        {
+          "check": "smp"
+        },
+        {
+          "check": "game",
+          "titleIds": [
+            "PPSA01316",
+            "PPSA01317"
+          ],
+          "label": "Gran Turismo 7 installed"
+        },
+        {
+          "info": "Game version 01.710.000, or 01.670.000 (EU)"
+        },
+        {
+          "info": "Back up your saves first"
+        }
+      ],
+      "assets": [
+        {
+          "match": "GT7-PS5-PPSA99495.zip",
+          "install": "app"
+        },
+        {
+          "match": "gt7-server-*.elf",
+          "install": "payload",
+          "slot": "gt7-server",
+          "autoload": "no",
+          "engine": true
+        },
+        {
+          "match": "gt7-ps5-src-*.zip",
+          "install": "skip"
+        }
+      ],
+      "links": {
+        "discord": "https://discord.gg/PU9Er858Qp"
+      },
+      "titleId": "PPSA99495"
+    }
+  ],
+  "soon": []
+}
