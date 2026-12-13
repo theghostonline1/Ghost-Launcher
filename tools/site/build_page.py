@@ -76,7 +76,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ghost Launcher</title>
-<meta name="description" content="Every theghostonline app on your PS5, installed and kept up to date from the console.">
+<meta name="description" content="A homebrew store for your PS5: every theghostonline app plus community homebrew, installed and kept up to date from the console.">
 <link rel="icon" href="v1/{e(icon)}">
 <style>
 :root {{ --ink:#0d0c16; --panel:#17152a; --line:#ffffff1f; --snow:#f4f2fa; --soft:#d0cce6; --muted:#9b97b8; --accent:#8466ff; }}
@@ -129,11 +129,12 @@ footer {{ margin:70px 0 40px; display:flex; gap:12px; flex-wrap:wrap; color:var(
   <img src="v1/{e(icon)}" alt="">
   <div>
     <h1>Ghost Launcher</h1>
-    <p class="lead">Every theghostonline app on your PS5, installed and kept up to date from the console. Pick one from the deck and it downloads, checks and installs itself.</p>
+    <p class="lead">A homebrew store for your PS5. Every theghostonline app plus homebrew from other developers, installed and kept up to date from the console.</p>
     <div class="btns">
       <a class="btn main" href="{download}">Download{e(version)}</a>
       <a class="btn" href="{FORGE}/{e(store['repo'])}">Source</a>
       <a class="btn" href="https://discord.gg/U9zkVYfJMN">Discord</a>
+      <a class="btn" href="submit/">Add your app</a>
     </div>
   </div>
 </section>
