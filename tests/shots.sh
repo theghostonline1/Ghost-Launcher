@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 theghostonline
 # shots.sh <outdir>: a fresh fake console (tests/fake_console.py), Ghost Launcher's desktop preview, then a
-# screenshot of every screen and state: the deal, the deck turning, each section, a project page with an
+# screenshot of every screen and state: the deal, the deck turning, Browse and its sections, Search, a project page with an
 # update, the held Game Updater, a real install of PS5VR from theghostonline.dev, the queue, Library and
 # Settings. Prints any JavaScript error the run logged.
 set -e
@@ -23,13 +23,13 @@ D wait 2300; shot 01-dealing
 D wait 1600; shot 02-discover
 D press right; D wait 140; shot 03-turning
 D wait 900; for i in 1 2 3; do D press right; D wait 260; done; D wait 900; shot 04-turned
-D focus tab:apps; D wait 1800; D focus deck:apps; D wait 600; shot 05-apps
-D focus tab:vr; D wait 1800; D focus deck:vr; D wait 600; shot 06-vr
-D focus tab:online; D wait 1800; D focus deck:online; D wait 600; shot 07-online
+D focus tab:browse; D wait 1500; shot 05-browse
+D focus bside:vr; D wait 900; shot 06-browse-vr
+D focus bside:online; D wait 900; D press right; D wait 600; shot 07-browse-online
 D press confirm; D wait 1600; shot 08-page-update
 D press back; D wait 800
-D focus tab:apps; D wait 1500; D focus deck:apps
-for i in 1 2 3 4 5 6; do D press left; D wait 250; done; D wait 900; shot 09-apps-turned
+D press options; D wait 1000; for k in g h o; do D focus kb:$k; D press confirm; done; D wait 600; shot 09-search
+D press back; D wait 800
 D focus tab:discover; D wait 1200; D focus deck:discover
 python3 "$ROOT/tests/deck_to.py" deck:discover PS5-Game-Updater
 D wait 900; shot 10-held; D press confirm; D wait 1500; shot 11-held-page; D press back; D wait 700

@@ -5,7 +5,9 @@
 // signature checks out against one of its two keys and its sequence isn't older than the last one it
 // trusted. The app ships a signed copy (resources data/catalog), keeps the newest it has seen in
 // /data/ghostlauncher/catalog, and shows whichever is newest at once while it checks for a newer one.
-import {Crypto, FileSystem, Http} from '@ps5-react/core';
+import {Crypto, DeviceInfo, FileSystem} from '@ps5-react/core';
+import {request} from './net.js';
+import {openSigned, scope, trustOf} from './community.js';
 import {DATA_DIR, note, prefs} from './state.js';
 import {compareTags} from './versions.js';
 import {ICON_ASSETS, HERO_BUNDLED} from '../catalog-art.generated.js';
@@ -27,6 +29,9 @@ function base() {
   return STORE_BASE;
 }
 
+/** True on a test machine pointed at another catalog: nothing it does is counted on the live hub. */
+export const isDevCatalog = () => base() !== STORE_BASE;
+
 const verify = (text, sig) => KEYS.some(key => {
   try { return Crypto.verifyEd25519(text, String(sig).trim(), key); } catch { return false; }
 });
@@ -44,7 +49,8 @@ function readSigned(dir) {
 
 // --- store ---------------------------------------------------------------------------------------
 
-let state = {catalog: null, origin: null, checking: false, error: null, checkedAt: 0};
+let state = {catalog: null, origin: null, checking: false, error: null, checkedAt: 0,
+  community: {apps: [], withdrawn: [], sequence: 0}};
 const listeners = new Set();
 const set = next => { state = {...state, ...next}; for (const listener of listeners) listener(); };
 export const catalogState = () => state;
@@ -56,25 +62,46 @@ export function loadCatalog() {
   const cached = readSigned(CACHE);
   const pick = cached && (!seed || cached.sequence >= seed.sequence) ? cached : seed;
   if (pick) set({catalog: pick, origin: pick === cached ? 'cache' : 'seed'});
+  loadCommunity();
   return pick;
 }
 
-/** Fetches the live catalog; keeps it only if signed and not older than the one in use. */
+// The live catalog's ETag: a fetch that finds it unchanged is a 304 and the signature isn't fetched.
+let etag = null;
+const FETCH_TIMEOUT_MS = 20000;
+
+async function fetchText(url, maxBytes, headers) {
+  if (headers) {
+    try { return await request(url, {maxBytes, headers}, FETCH_TIMEOUT_MS); } catch (error) {
+      if (error.timeout) throw error;   // a header the engine refuses falls back to a plain fetch
+    }
+  }
+  return request(`${url}?t=${Date.now()}`, {maxBytes}, FETCH_TIMEOUT_MS);
+}
+
+/** Fetches the live catalogs: first-party, then community. */
 export async function refreshCatalog() {
+  await refreshFirstParty();
+  await refreshCommunity();
+}
+
+/** Fetches the live first-party catalog; keeps it only if signed and not older than the one in use. */
+async function refreshFirstParty() {
   if (state.checking) return;
   set({checking: true, error: null});
   try {
     const url = `${base()}/catalog.json`;
-    const [body, sig] = await Promise.all([
-      Http.request(`${url}?t=${Date.now()}`, {maxBytes: 4 * 1024 * 1024}),
-      Http.request(`${url}.sig?t=${Date.now()}`, {maxBytes: 4096}),
-    ]);
+    const body = await fetchText(url, 4 * 1024 * 1024, etag && state.origin === 'live' ? {'If-None-Match': etag} : null);
+    if (body.status === 304) { set({checking: false, checkedAt: Date.now()}); return; }
+    const sig = await fetchText(`${url}.sig`, 4096, null);
     if (!body.ok || !sig.ok) throw new Error(`catalog answered ${body.status}/${sig.status}`);
     const text = await body.text(), signature = await sig.text();
     if (!verify(text, signature)) throw new Error('the catalog signature does not check out');
     const next = JSON.parse(text);
     const current = state.catalog;
     if (current && next.sequence < current.sequence) throw new Error('the catalog is older than the one in use');
+    etag = body.headers?.etag || null;
+    if (current && next.sequence === current.sequence && state.origin === 'live') { set({checking: false, checkedAt: Date.now()}); return; }
     FileSystem.mkdir(CACHE, {recursive: true});
     FileSystem.writeFile(`${CACHE}/catalog.json.tmp`, text, {sync: true});
     FileSystem.writeFile(`${CACHE}/catalog.json.sig`, signature, {sync: true});
@@ -86,13 +113,125 @@ export async function refreshCatalog() {
   }
 }
 
+// --- community apps (community.js has the rules) -------------------------------------------------
+
+const COMMUNITY_CACHE = `${DATA_DIR}/community.json`;
+const verifyWith = (text, sig, pub) => Crypto.verifyEd25519(text, sig, pub);
+const NO_COMMUNITY = {apps: [], withdrawn: [], sequence: 0};
+
+function useCommunity(payload, trust, origin) {
+  const {apps: list, withdrawn, dropped} = scope(payload, state.catalog, trust);
+  for (const d of dropped) note(`community: left out ${d.id || '?'} (${d.why})`);
+  set({community: {apps: list, withdrawn, sequence: payload.sequence, origin}});
+}
+
+/** The cached community file, if the catalog in use still trusts its key. */
+function loadCommunity() {
+  const trust = trustOf(state.catalog);
+  if (!trust) { set({community: NO_COMMUNITY}); return; }
+  try {
+    const payload = openSigned(FileSystem.readFile(COMMUNITY_CACHE), trust.pub, verifyWith);
+    if (payload) useCommunity(payload, trust, 'cache');
+  } catch { /* none cached yet */ }
+}
+
+async function refreshCommunity() {
+  const trust = trustOf(state.catalog);
+  if (!trust) { set({community: NO_COMMUNITY}); return; }
+  try {
+    // The Mac preview's stub server holds its own community.json next to the catalog.
+    const url = base() === STORE_BASE ? trust.url : `${base()}/community.json`;
+    const body = await fetchText(url, 4 * 1024 * 1024, null);   // the engine's ceiling
+    if (!body.ok) throw new Error(`community answered ${body.status}`);
+    const text = await body.text();
+    const payload = openSigned(text, trust.pub, verifyWith);
+    if (!payload) throw new Error('the community signature does not check out');
+    if (payload.sequence < (state.community.sequence || 0)) throw new Error('the community file is older than the one in use');
+    if (payload.sequence === state.community.sequence && state.community.origin === 'live') return;
+    FileSystem.mkdir(DATA_DIR, {recursive: true});
+    FileSystem.writeFile(`${COMMUNITY_CACHE}.tmp`, text, {sync: true});
+    FileSystem.rename(`${COMMUNITY_CACHE}.tmp`, COMMUNITY_CACHE);
+    useCommunity(payload, trust, 'live');
+  } catch (error) {
+    note(`community: ${error.message}`);
+  }
+}
+
 // --- reading it ----------------------------------------------------------------------------------
 
 export const catalog = () => state.catalog;
-export const apps = () => state.catalog?.apps || [];
+// The console's firmware as a number (13.60 -> 1360), read once; null when the engine can't tell.
+let consoleFw;
+const fwNumber = text => { const m = /^(\d{1,2})\.(\d{2})$/.exec(String(text || '')); return m ? Number(m[1]) * 100 + Number(m[2]) : null; };
+export function consoleFirmware() {
+  if (consoleFw === undefined) {
+    // A test machine stands in for a console with dev-firmware.txt (tests/fake_console.py writes one).
+    try { consoleFw = fwNumber(FileSystem.readFile(`${DATA_DIR}/dev-firmware.txt`).trim()); } catch { consoleFw = undefined; }
+    if (consoleFw == null) { try { consoleFw = fwNumber(DeviceInfo.get()?.firmware); } catch { consoleFw = null; } }
+  }
+  return consoleFw;
+}
+
+/** An app whose firmware range leaves this console out is held, with the reason, like any held project. */
+export function gate(app) {
+  const fw = consoleFirmware(), min = fwNumber(app?.firmware?.min), max = fwNumber(app?.firmware?.max);
+  if (app.hold || fw === null || (min === null && max === null)) return app;
+  if (min !== null && fw < min) return {...app, hold: `Needs firmware ${app.firmware.min} or newer`};
+  if (max !== null && fw > max) return {...app, hold: `Works up to firmware ${app.firmware.max}`};
+  return app;
+}
+
+let merged = {first: null, community: null, list: []};
+/** Every project: first-party, then community apps unless Settings hides them, firmware-gated. */
+export function apps() {
+  const first = state.catalog?.apps || [];
+  const community = prefs.community === false ? NO_COMMUNITY.apps : state.community.apps;
+  if (merged.first !== first || merged.community !== community) {
+    merged = {first, community, list: (community.length ? [...first, ...community] : first).map(gate)};
+  }
+  return merged.list;
+}
+export const isCommunity = app => app?.origin === 'community';
+export const withdrawnIds = () => state.community.withdrawn;
 export const appById = id => apps().find(app => app.id === id) || (state.catalog?.store?.id === id ? storeApp() : null);
 export const comingSoon = () => state.catalog?.soon || [];
 export const lanes = () => state.catalog?.lanes || [];
+
+// Sections (Emulators, Tools, ...) are catalog data. A catalog from before sections (the 1.0 seed)
+// gets them from its lanes, so the app never shows an empty Browse.
+const LANE_SECTION = {apps: 'tools', vr: 'vr', online: 'online'};
+const FALLBACK_SECTIONS = [{id: 'media', name: 'Media', icon: 'play'}, {id: 'tools', name: 'Tools', icon: 'sliders'},
+  {id: 'vr', name: 'PS VR2', icon: 'vr2'}, {id: 'online', name: 'Online', icon: 'globe'}];
+export const sections = () => state.catalog?.sections?.length ? state.catalog.sections : FALLBACK_SECTIONS;
+export const sectionOf = app => app?.section || LANE_SECTION[app?.lane] || 'tools';
+export const sectionName = id => sections().find(s => s.id === id)?.name || '';
+export const collections = () => state.catalog?.collections || [];
+
+/** Total downloads over the releases the catalog keeps. */
+export const downloadsOf = app => (app?.releases || []).reduce((n, r) => n + (r.downloads || 0), 0);
+
+const fold = text => String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/** Apps matching every word of a query: name first, then author, section, tags and the short texts. */
+export function search(query) {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const scored = [];
+  for (const app of apps()) {
+    const name = fold(app.name);
+    // Everything but the name matches on word starts only ("gho" shouldn't find every theghostonline app).
+    const rest = ` ${fold([app.short, app.author, sectionName(sectionOf(app)), ...(app.tags || []), app.tagline, app.titleId].join(' ')).replace(/[^a-z0-9]+/g, ' ')}`;
+    let score = 0;
+    for (const word of words) {
+      if (name.startsWith(word)) score += 4;
+      else if (name.includes(word)) score += 3;
+      else if (rest.includes(` ${word}`)) score += 1;
+      else { score = 0; break; }
+    }
+    if (score) scored.push({app, score});
+  }
+  return scored.sort((x, y) => y.score - x.score || x.app.name.localeCompare(y.app.name)).map(s => s.app);
+}
 
 /** Ghost Launcher itself as a catalog entry (its releases are its self-updates). */
 export function storeApp() {
@@ -117,8 +256,14 @@ export const sizeOf = release => (release?.assets || []).reduce((n, a) => n + (a
 export function iconOf(app) {
   if (ICON_ASSETS[app?.id]) return ICON_ASSETS[app.id];
   const path = app?.art?.icon;
-  return path ? {uri: /^https?:/.test(path) ? path : `${base()}/${path}`} : null;
+  return path ? {uri: artUrl(path)} : null;
 }
+
+/** A catalog art path (relative to the catalog, or a full URL) as a URL. */
+export const artUrl = path => (/^https?:/.test(path) ? path : `${base()}/${path}`);
+
+/** The project's screenshots, as image sources. */
+export const shotsOf = app => (app?.screenshots || app?.art?.shots || []).map(path => ({uri: artUrl(path)}));
 
 /** A local file for the GPU stage's backdrop (bundled with the app), or null. */
 export function heroPathOf(app) {
@@ -127,5 +272,5 @@ export function heroPathOf(app) {
 const HERE_HERO = new Set(HERO_BUNDLED);
 
 /** The project's page on the site, for QR codes. */
-export const pageOf = app => `https://theghostonline.dev/launcher/${String(app?.id || '').toLowerCase()}/`;
-export const repoUrlOf = app => app?.repo ? `https://theghostonline.dev/${app.repo}` : null;
+export const pageOf = app => (app?.origin === 'community' ? repoUrlOf(app) : `https://theghostonline.dev/launcher/${String(app?.id || '').toLowerCase()}/`);
+export const repoUrlOf = app => app?.links?.repo || (app?.repo && !app.repo.startsWith('github:') ? `https://theghostonline.dev/${app.repo}` : null);

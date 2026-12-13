@@ -20,12 +20,12 @@ import {showToast} from '../app/events.js';
 
 const ROW_H = 84;
 
-const LibraryRow = memo(function LibraryRow({app, status, job, onOpen, onFocus, first}) {
+export const LibraryRow = memo(function LibraryRow({app, status, job, onOpen, onFocus, first, prefix = 'lib'}) {
   const [focused, setFocused] = useState(false);
   const [a] = washOf(app);
   const latest = latestOf(app);
   const action = actionFor(app, status, job);
-  const key = `lib:${app.id}`;
+  const key = `${prefix}:${app.id}`;
   useEffect(() => registerHalo(key, readable(a), 18), [key, a]);
   const here = status?.installed ? (status.tag ? showTag(status.tag) : status.updatable ? 'An earlier version' : 'Installed') : app.hold || 'Not installed';
   const next = status?.updatable && latest ? `  →  ${showTag(latest.tag)}` : '';
@@ -48,7 +48,7 @@ const LibraryRow = memo(function LibraryRow({app, status, job, onOpen, onFocus, 
       </View>
       {action && !action.disabled && action.kind !== 'queue' ? (
         <Button primary={action.primary} color={a} icon={action.icon} label={action.label}
-          focusKey={`lib:${app.id}:act`} onPress={() => runAction(app, action)} />
+          focusKey={`${key}:act`} onPress={() => (action.kind === 'replace' ? onOpen(app, 'replace') : runAction(app, action))} />
       ) : <View style={{width: px(150)}} />}
     </View>
   );
@@ -70,7 +70,7 @@ export function LibraryScreen({hide, covered}) {
     return all;
   }, [view, scan, info.catalog]); // eslint-disable-line react-hooks/exhaustive-deps
   const onFocus = useCallback(app => lightFor(app, 'calm'), []);
-  const open = useCallback(app => nav.push('app', {id: app.id}), [nav]);
+  const open = useCallback((app, ask) => nav.push('app', {id: app.id, ask}), [nav]);
   const updateAll = () => {
     let queued = 0;
     for (const app of updates) {

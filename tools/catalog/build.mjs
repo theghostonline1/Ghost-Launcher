@@ -79,7 +79,7 @@ async function releasesOf(entry) {
       if (asset.install === 'app' && asset.sha256) {
         try {
           const meta = await appMeta(asset);
-          if (meta) { asset.titleId = meta.titleId; asset.contentVersion = meta.contentVersion; }
+          if (meta) { asset.titleId = meta.titleId; asset.contentVersion = meta.contentVersion; if (meta.name) asset.titleName = meta.name; }
         } catch (error) { console.warn(`  ${entry.id} ${release.tag_name}: param.json unreadable (${error.message})`); }
       }
       assets.push(asset);
@@ -134,6 +134,11 @@ const catalog = {
   forge: src.forge,
   site: src.site,
   lanes: src.lanes,
+  sections: src.sections,
+  collections: src.collections || [],
+  // The community catalog's key (on the server, deploy/launcher_hub.py). This file is signed on the Mac, so
+  // naming the key here is what makes the console trust community.json; it lapses unless a publish renews it.
+  community: src.community && {...src.community, notAfter: new Date(Date.now() + 180 * 86400e3).toISOString()},
   featured: src.featured,
   store: {...src.store, art: await artFor(src.store.id), releases: storeReleases},
   apps,

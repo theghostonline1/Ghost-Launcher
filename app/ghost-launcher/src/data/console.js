@@ -32,6 +32,24 @@ export function paramOf(folder) {
   try { return JSON.parse(FileSystem.readFile(`${folder}/sce_sys/param.json`)); } catch { return null; }
 }
 
+/** The name an app's param.json gives it (English first). */
+export function titleNameOf(param) {
+  const loc = param?.localizedParameters;
+  return loc?.['en-US']?.titleName || (loc?.defaultLanguage && loc[loc.defaultLanguage]?.titleName) || null;
+}
+
+const squash = text => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/** Whether a name found on the console is this project's: any name its releases or catalog entry use, or one
+ * containing the other (Ghost VR Beta is Ghost VR). Another app with the same title ID is not. */
+export function isOwnName(app, name) {
+  const found = squash(name);
+  if (!found) return true;
+  const own = [app.name, app.short, ...(app.releases || []).flatMap(r => r.assets.map(a => a.titleName))].map(squash).filter(Boolean);
+  if (!own.length) return true;
+  return own.some(n => n === found || (n.length >= 4 && (found.includes(n) || n.includes(found))));
+}
+
 // SHA-256 of payload files, by path, size and time, so a scan hashes each file once.
 const hashes = new Map();
 function hashOf(path) {
@@ -70,8 +88,16 @@ export function scanApp(app) {
 
   if (app.kind === 'app' && app.titleId) {
     folder = appFolder(app.titleId);
+    const param = folder ? paramOf(folder) : null;
+    const name = titleNameOf(param);
+    if (folder && !receipt && !isOwnName(app, name)) {
+      // Another app holds this title ID (another store's). Installing replaces it, after asking.
+      parts.push({kind: 'app', name: app.titleId, tag: null, state: 'missing'});
+      return {id: app.id, installed: false, folder: null, foreign: {name, folder}, contentVersion: param?.contentVersion || null,
+        tag: null, parts, updatable: false, managed: false};
+    }
     if (folder) {
-      contentVersion = paramOf(folder)?.contentVersion || null;
+      contentVersion = param?.contentVersion || null;
       let tag = null;
       if (receipt && receipt.folder === folder && receipt.contentVersion === contentVersion) tag = receipt.tag;
       else if (app.detect?.versionFile) {

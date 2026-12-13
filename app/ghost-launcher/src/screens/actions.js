@@ -14,6 +14,7 @@ import {start as startSound} from '../../sounds.js';
 export function actionFor(app, status, job) {
   if (app.hold && !status?.installed) return {kind: 'held', label: app.hold, icon: 'lock', disabled: true};
   if (job) return {kind: 'queue', label: job.state === 'running' ? 'Downloading' : 'In the queue', icon: 'download'};
+  if (status?.foreign) return {kind: 'replace', label: 'Replace', icon: 'download', primary: true};
   if (!status?.installed) return {kind: 'install', label: 'Install', icon: 'download', primary: true};
   if (status.updatable && !app.hold) return {kind: 'update', label: 'Update', icon: 'refresh', primary: true};
   if (app.kind === 'payload') {
@@ -28,10 +29,11 @@ export async function runAction(app, action) {
   try {
     switch (action.kind) {
       case 'install':
+      case 'replace':
       case 'update': {
-        enqueue(app, action.kind);
+        enqueue(app, action.kind === 'replace' ? 'install' : action.kind);
         if (prefs.sounds) Sound.play(startSound);
-        showToast(`${app.short || app.name}: ${action.kind === 'install' ? 'installing' : 'updating'}`);
+        showToast(`${app.short || app.name}: ${action.kind === 'update' ? 'updating' : 'installing'}`);
         return true;
       }
       case 'queue':

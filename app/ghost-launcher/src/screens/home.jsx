@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 theghostonline
-// Discover, Apps, PS VR2 and Online: the deck (src/ui/deck.jsx) with the card in the middle named above
-// it and lighting the whole launcher, and its main action just under it. Discover holds every project
-// (updates first, then the featured ones, then the newest), the others one section each. Each tab
-// remembers the card it was on.
+// Discover: the deck (src/ui/deck.jsx) with the card in the middle named above it and lighting the whole
+// launcher, and its main action just under it: updates first, then the featured projects, then the
+// newest, at most DECK_MAX cards (Browse holds everything). It remembers the card it was on.
 import {memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react';
 import {View, Text, Image, FocusScope} from '@ps5-react/core';
 import {Deck, CARD_H, CENTER_Y, LIFT} from '../ui/deck.jsx';
@@ -23,6 +22,7 @@ import {appEvents} from '../app/events.js';
 import {actionFor, runAction} from './actions.js';
 
 const remembered = new Map();   // tab -> the card key it was on
+const DECK_MAX = 24;            // a wheel stays readable (and cheap to turn) up to about this many
 
 const newest = (x, y) => Date.parse(latestOf(y)?.date || 0) - Date.parse(latestOf(x)?.date || 0);
 
@@ -33,7 +33,7 @@ function deckFor(tab, scan, featured) {
   if (tab === 'discover') {
     const order = new Map(featured.map((id, i) => [id, i]));
     const rank = a => (held(a) ? 3 : scan.apps[a.id]?.updatable ? 0 : order.has(a.id) ? 1 : 2);
-    list = [...all].sort((x, y) => rank(x) - rank(y) || (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0) || newest(x, y));
+    list = [...all].sort((x, y) => rank(x) - rank(y) || (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0) || newest(x, y)).slice(0, DECK_MAX);
   } else {
     list = all.filter(a => a.lane === tab).sort((x, y) => Number(held(x)) - Number(held(y)) || newest(x, y));
   }
@@ -116,12 +116,13 @@ export function HomeScreen({tab, hide, covered}) {
     if (action === 'square' && item && !item.soon) {
       const fresh = appById(item.app.id) || item.app;
       const act = actionFor(fresh, scan.apps[fresh.id], jobOf(fresh));
-      if (!act.disabled) runAction(fresh, act);
+      if (act.kind === 'replace') nav.push('app', {id: fresh.id, ask: 'replace'});
+      else if (!act.disabled) runAction(fresh, act);
       return true;
     }
     if (action === 'triangle') { appEvents.emit('panel', 'downloads'); return true; }
     return false;
-  }, [scan, jobOf]);
+  }, [scan, jobOf, nav]);
 
   const current = center && items.find(i => i.key === center.key) ? center : items[0] || null;
   const status = current && !current.soon ? scan.apps[current.app.id] : null;

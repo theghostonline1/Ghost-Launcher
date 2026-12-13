@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit an app · Ghost Launcher</title>
+<meta name="description" content="Add your PS5 homebrew to Ghost Launcher.">
+<style>
+:root { --ink:#0d0c16; --line:#ffffff1f; --snow:#f4f2fa; --soft:#d0cce6; --muted:#9b97b8; --accent:#8466ff; --ok:#4ade80; --bad:#f87171; }
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--ink); color:var(--snow); font:16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x:hidden; }
+body { min-height:100vh; position:relative; }
+body::before { content:""; position:fixed; inset:0; z-index:-2; background:url(/launcher/v1/art/Ghost-Launcher/hero.jpg) center/cover; opacity:.22; }
+body::after { content:""; position:fixed; inset:0; z-index:-1;
+  background:radial-gradient(900px 520px at 50% 8%, #8466ff40, transparent 65%), radial-gradient(700px 500px at 0% 100%, #3d7dff26, transparent 60%),
+             linear-gradient(180deg, #0d0c1600 0%, #0d0c16cc 55%, #0d0c16 100%); }
+a { color:inherit; }
+.wrap { max-width:640px; margin:0 auto; padding:0 24px 70px; }
+nav { padding:22px 0; font-weight:600; color:var(--soft); display:flex; align-items:center; gap:10px; }
+nav img { width:28px; height:28px; border-radius:8px; }
+nav a { text-decoration:none; display:flex; align-items:center; gap:10px; } nav a:hover { color:var(--snow); }
+header { text-align:center; margin-top:18px; }
+h1 { font-size:44px; line-height:1.08; margin:0 0 8px; letter-spacing:-.8px; }
+.lead { color:var(--soft); margin:0; font-size:17px; }
+.deck { position:relative; height:250px; margin:26px auto 8px; pointer-events:none; }
+.card { position:absolute; left:50%; top:10px; width:132px; height:184px; margin-left:-66px; border-radius:18px; padding:14px 10px;
+  display:flex; flex-direction:column; align-items:center; gap:8px; transform-origin:50% 1100px; transform:rotate(var(--r));
+  background:linear-gradient(160deg, color-mix(in srgb, var(--a) 90%, var(--ink)), color-mix(in srgb, var(--b) 50%, var(--ink)) 55%, color-mix(in srgb, var(--b) 18%, var(--ink)));
+  border:1px solid #ffffff26; box-shadow:0 16px 40px #000a; animation:deal .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:var(--d); }
+.card img { width:78px; height:78px; border-radius:18px; margin-top:12px; box-shadow:0 8px 20px #0007; }
+.card b { font-size:13px; line-height:1.2; text-align:center; }
+.card.you { background:#17152acc; border:2px dashed #8466ffcc; box-shadow:0 0 0 6px #8466ff1a, 0 20px 60px #8466ff40; z-index:2; justify-content:center; }
+.card.you .plus { width:62px; height:62px; border-radius:50%; background:var(--accent); display:grid; place-items:center; font-size:38px; font-weight:300; line-height:1; color:#fff; box-shadow:0 8px 30px #8466ff80; }
+.card.you b { color:var(--soft); }
+@keyframes deal { from { transform:rotate(0deg) translateY(40px); opacity:0; } to { transform:rotate(var(--r)); opacity:1; } }
+.panel { background:#17152ab8; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border:1px solid var(--line); border-radius:24px; padding:28px; box-shadow:0 30px 80px #0009; }
+form { display:grid; gap:16px; }
+label { display:grid; gap:6px; font-weight:600; font-size:14px; color:var(--soft); }
+::placeholder { color:#ffffff4d; }
+input[type=text], input[type=url], select, textarea { width:100%; font:inherit; color:var(--snow); background:#0d0c1699; border:1px solid #ffffff24; border-radius:12px; padding:11px 13px; transition:border-color .15s; }
+input:hover, select:hover, textarea:hover { border-color:#ffffff40; }
+textarea { min-height:84px; resize:vertical; }
+input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.repo { display:grid; grid-template-columns:1fr auto; gap:10px; }
+.tick { display:flex; gap:10px; align-items:center; font-weight:400; font-size:15px; }
+.tick input { width:18px; height:18px; accent-color:var(--accent); }
+.hp { position:absolute; left:-9999px; }
+button { font:inherit; font-weight:700; border-radius:12px; padding:11px 18px; border:1px solid #ffffff2e; background:#ffffff0d; color:var(--snow); cursor:pointer; transition:transform .1s, background .15s; }
+button:hover { background:#ffffff1a; }
+button.main { background:linear-gradient(135deg, #9a80ff, #6d4dff); border:0; color:#fff; padding:13px; width:100%; font-size:16px; box-shadow:0 10px 30px #8466ff55; }
+button.main:hover { transform:translateY(-1px); }
+button:disabled { opacity:.5; cursor:default; transform:none; }
+.out { font-size:14px; } .out.ok { color:var(--ok); } .out.bad { color:var(--bad); }
+.checks { list-style:none; margin:6px 0 0; padding:0; color:var(--soft); }
+.checks li::before { content:"✓ "; color:var(--ok); } .checks li.bad::before { content:"✗ "; color:var(--bad); }
+details { margin-top:22px; color:var(--soft); font-size:15px; }
+summary { cursor:pointer; font-weight:600; color:var(--muted); }
+pre { background:#0d0c16b3; border:1px solid var(--line); border-radius:12px; padding:14px; overflow-x:auto; font-size:13px; }
+@media (max-width:600px) { .row { grid-template-columns:1fr; } h1 { font-size:34px; } .card.far { display:none; } .panel { padding:20px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="/launcher/"><img src="/launcher/v1/art/Ghost-Launcher/icon.png" alt="">Ghost Launcher</a></nav>
+<header>
+  <h1>Submit an app</h1>
+  <p class="lead">Once it's listed, new GitHub releases go out to players automatically.</p>
+</header>
+<div class="deck" aria-hidden="true">
+  <div class="card far" style="--r:-27deg; --d:.05s; --a:#e3313a; --b:#7a1118"><img src="/launcher/v1/art/Hitman-PS5/icon.png" alt=""><b>HITMAN 3 Online</b></div>
+  <div class="card" style="--r:-18deg; --d:.12s; --a:#8466ff; --b:#d04dff"><img src="/launcher/v1/art/Ghost-Play/icon.png" alt=""><b>Ghost Play</b></div>
+  <div class="card" style="--r:-9deg; --d:.19s; --a:#8466ff; --b:#3d7dff"><img src="/launcher/v1/art/Ghost-VR/icon.png" alt=""><b>Ghost VR</b></div>
+  <div class="card" style="--r:9deg; --d:.19s; --a:#7b4dff; --b:#2fd4c0"><img src="/launcher/v1/art/Nuvio-PS5/icon.png" alt=""><b>Nuvio PS5</b></div>
+  <div class="card" style="--r:18deg; --d:.12s; --a:#2f7fe0; --b:#5ad1ff"><img src="/launcher/v1/art/PS5VR/icon.png" alt=""><b>PS5VR</b></div>
+  <div class="card far" style="--r:27deg; --d:.05s; --a:#2fa862; --b:#0f6b3a"><img src="/launcher/v1/art/PS5-LZ4-Compression/icon.png" alt=""><b>LZ4 Compression</b></div>
+  <div class="card you" style="--r:0deg; --d:.4s"><div class="plus">+</div><b>Your app</b></div>
+</div>
+<div class="panel">
+<form id="f" autocomplete="off">
+  <label>GitHub repo
+    <div class="repo"><input id="repo" type="url" placeholder="https://github.com/you/your-app" required><button type="button" id="checkBtn">Check</button></div>
+  </label>
+  <div id="checkOut" class="out" hidden></div>
+  <div class="row">
+    <label>Section
+      <select id="section" required>
+        <option value=""></option>
+        <option value="emulators">Emulators</option>
+        <option value="games">Games &amp; ports</option>
+        <option value="media">Media</option>
+        <option value="tools">Tools</option>
+        <option value="payloads">Payloads</option>
+        <option value="vr">PS VR2</option>
+        <option value="online">Online</option>
+        <option value="dev">Developer</option>
+      </select>
+    </label>
+    <label>Type
+      <select id="kind" required>
+        <option value="app">App (.zip)</option>
+        <option value="payload">Payload (.elf)</option>
+      </select>
+    </label>
+  </div>
+  <label>Description
+    <input id="short" type="text" maxlength="80" required>
+  </label>
+  <label>About
+    <textarea id="about" maxlength="1200" placeholder="Optional"></textarea>
+  </label>
+  <label>Discord
+    <input id="discord" type="text" maxlength="40" placeholder="Optional">
+  </label>
+  <div class="hp" aria-hidden="true"><input id="website" type="text" tabindex="-1"></div>
+  <label class="tick"><input id="permission" type="checkbox" required> I made this, or have the developer's OK</label>
+  <button class="main" id="send" type="submit">Submit</button>
+  <div id="sendOut" class="out" hidden></div>
+</form>
+</div>
+
+<details>
+  <summary>ghost-launcher.json</summary>
+  <p>Add this to your repo's root to edit your listing yourself. Every field is optional.</p>
+<pre>{
+  "name": "My App",
+  "short": "One line",
+  "about": "More about it",
+  "section": "tools",
+  "kind": "app",
+  "asset": "MyApp-*.zip",
+  "firmware": {"min": "4.03", "max": "10.01"},
+  "highlights": ["..."],
+  "icon": "assets/icon.png",
+  "screenshots": ["docs/shot1.png"],
+  "colors": ["#8466ff", "#5b3df0"]
+}</pre>
+</details>
+</div>
+<script>
+const API = '/launcher/api';
+const $ = id => document.getElementById(id);
+let work = null;
+
+// Proof of work instead of a captcha: a nonce whose SHA-256 with the server's challenge starts with
+// enough zero bits. Runs in the background from page load (about a second).
+async function solve() {
+  const r = await fetch(API + '/challenge');
+  const { challenge, bits } = await r.json();
+  const enc = new TextEncoder();
+  for (let base = 0; ; base += 256) {
+    const tries = [];
+    for (let i = 0; i < 256; i++) tries.push(crypto.subtle.digest('SHA-256', enc.encode(challenge + ':' + (base + i))));
+    const hashes = await Promise.all(tries);
+    for (let i = 0; i < 256; i++) {
+      const b = new Uint8Array(hashes[i]);
+      let zeros = 0;
+      for (const byte of b) { if (byte === 0) { zeros += 8; continue; } zeros += Math.clz32(byte) - 24; break; }
+      if (zeros >= bits) return { challenge, nonce: String(base + i) };
+    }
+  }
+}
+function startWork() { work = solve().catch(() => null); }
+startWork();
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const list = checks => checks?.length ? '<ul class="checks">' + checks.map(c => `<li class="${c.ok ? '' : 'bad'}">${esc(c.text)}</li>`).join('') + '</ul>' : '';
+function show(el, cls, html) { el.hidden = false; el.className = 'out ' + cls; el.innerHTML = html; }
+
+$('checkBtn').onclick = async () => {
+  const repo = $('repo').value.trim();
+  if (!repo) return $('repo').focus();
+  $('checkBtn').disabled = true;
+  show($('checkOut'), '', 'Checking…');
+  try {
+    const a = await (await fetch(`${API}/check?repo=${encodeURIComponent(repo)}&kind=${$('kind').value}`)).json();
+    if (a.error) return show($('checkOut'), 'bad', esc(a.error));
+    show($('checkOut'), a.passed ? 'ok' : 'bad', (a.passed ? `${esc(a.tag || '')} looks good` : 'Not ready yet') + list(a.checks));
+    if (a.kind) $('kind').value = a.kind;
+  } catch { show($('checkOut'), 'bad', "Couldn't check, try again."); }
+  finally { $('checkBtn').disabled = false; }
+};
+
+$('f').onsubmit = async ev => {
+  ev.preventDefault();
+  $('send').disabled = true;
+  show($('sendOut'), '', 'Sending…');
+  const stamp = await work;
+  if (!stamp) { startWork(); $('send').disabled = false; return show($('sendOut'), 'bad', "Couldn't reach the server, try again."); }
+  const body = { repo: $('repo').value.trim(), section: $('section').value, kind: $('kind').value, short: $('short').value.trim(),
+    about: $('about').value.trim(), discord: $('discord').value.trim(), permission: $('permission').checked, website: $('website').value, ...stamp };
+  try {
+    const r = await fetch(API + '/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const a = await r.json().catch(() => ({}));
+    if (r.status === 202) { show($('sendOut'), 'ok', 'Sent. Follow it in #launcher-submissions on the <a href="https://discord.gg/U9zkVYfJMN">Discord</a>.'); $('f').reset(); }
+    else show($('sendOut'), 'bad', esc(a.error || "That didn't go through, try again.") + list(a.checks));
+  } catch { show($('sendOut'), 'bad', "That didn't go through, try again."); }
+  finally { $('send').disabled = false; startWork(); }
+};
+</script>
+</body>
+</html>

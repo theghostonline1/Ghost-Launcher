@@ -5,7 +5,8 @@
 
   Ghost VR a beta behind (update ready), LZ4 and Ghost Stream current, the HITMAN app and its two
   payloads a version behind with the game installed, 007's payload from before its app (no app yet),
-  Payload Manager and ShadowMountPlus folders, an autoload list.
+  Payload Manager and ShadowMountPlus folders, an autoload list, and another store's app on Ghost Play's
+  title ID.
 
   python3 tests/fake_console.py [--clean] [sandbox]   (default: ps5-react/.build/ghost-launcher/sandbox)
 """
@@ -48,6 +49,8 @@ def main():
     app(root, "PPSA99420", "01.064.000", "LZ4 Compression")
     app(root, "PPSA99460", "01.000.000", "Ghost Stream")
     app(root, "PPSA99493", "01.050.000", "HITMAN 3 Online")
+    # Another store's app on Ghost Play's title ID: the page offers Replace, never Open or Update.
+    app(root, "PPSA99461", "01.020.000", "Media Box")
     slot(root, "hitman-server", "hitman-server-0.5.0.elf")
     slot(root, "hitman-qjs", "hitman-qjs-0.5.0.elf")
     slot(root, "bond-server", "bond-server-0.3.2.elf")
@@ -56,6 +59,9 @@ def main():
         (root / "user/app" / tid).mkdir(parents=True)
     (root / "data/shadowmount").mkdir(parents=True)
     (root / "data/shadowmount/config.ini").write_text("[general]\n")
+    # The firmware the launcher believes it runs on (the user's console is on 13.60), for firmware gating.
+    (root / "data/ghostlauncher").mkdir(parents=True, exist_ok=True)
+    (root / "data/ghostlauncher/dev-firmware.txt").write_text("13.60\n")
     print("fake console at", root)
 
 

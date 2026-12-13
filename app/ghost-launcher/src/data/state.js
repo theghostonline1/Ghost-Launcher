@@ -20,7 +20,7 @@ export function note(text) {
 
 const DEFAULT_PREFS = {
   sounds: true, music: true, musicVolume: 0.35, vibration: true, lightBar: true, motion: true,
-  autoUpdate: false, checkStore: true, betas: true, installTo: '/data/homebrew',
+  autoUpdate: false, checkStore: true, betas: true, installTo: '/data/homebrew', community: true, stats: true,
 };
 
 const DEFAULTS = {
@@ -30,6 +30,7 @@ const DEFAULTS = {
   sources: [],      // [{repo: 'owner/name', host: 'github'|'forgejo', base?, added}]
   skipStore: null,  // a store version the player chose to skip
   autoUpdate: {},   // app id -> true: keep it updated when the store opens
+  installId: null,  // a random id for the anonymous install count (stats.js), made on first use
 };
 
 function read() {
@@ -98,6 +99,14 @@ export function removeSource(repo) {
   change({...state, sources: sources().filter(s => s.repo !== repo)});
 }
 
+export function installId() {
+  if (!state.installId) {
+    let id = '';
+    for (let i = 0; i < 32; i++) id += Math.floor(Math.random() * 16).toString(16);
+    change({...state, installId: id});
+  }
+  return state.installId;
+}
 export const skippedStore = () => state.skipStore;
 export function skipStoreVersion(tag) { change({...state, skipStore: tag}); }
 

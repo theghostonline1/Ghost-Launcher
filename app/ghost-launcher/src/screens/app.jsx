@@ -13,19 +13,20 @@ import {useNav} from '../ui/nav.jsx';
 import {focusKey} from '../ui/focus.jsx';
 import {notesSummary} from '../ui/notes.js';
 import {Hints} from '../../ui.jsx';
-import {appById, iconOf, latestOf, sizeOf} from '../data/catalog.js';
+import {appById, iconOf, latestOf, sectionName, sectionOf, shotsOf, sizeOf} from '../data/catalog.js';
 import {checkNeed, consoleState, isRunning, subscribeConsole} from '../data/console.js';
 import {STEP_LABEL, cancel, enqueue, getJobs, subscribeJobs} from '../data/jobs.js';
 import {canRollBack} from '../data/install.js';
 import {autoloads, setAutoload} from '../data/pm.js';
-import {markSeen, prefs} from '../data/state.js';
+import {autoUpdates, markSeen, prefs, setAutoUpdate} from '../data/state.js';
 import {ago, compareTags, showTag} from '../data/versions.js';
-import {LANES, readable, washOf} from '../theme.js';
+import {readable, washOf} from '../theme.js';
 import {actionFor, runAction} from './actions.js';
 import {play, done as doneSound, duckMusic, toggle as toggleSound} from '../../sounds.js';
 import {showToast} from '../app/events.js';
 
 const LEFT_W = 690;
+const SHOT_GAP = 14, SHOT_W = Math.floor((LEFT_W - SHOT_GAP) / 2);
 const PANEL_X = 820, PANEL_W = 396;
 
 export function timeLeft(seconds) {
@@ -61,6 +62,7 @@ function Steps({job, color}) {
 function stateWord(app, status, job) {
   if (job?.state === 'running') return job.action === 'remove' ? 'Removing' : job.action === 'update' ? 'Updating' : 'Installing';
   if (job) return 'In the queue';
+  if (status?.foreign) return 'Title ID in use';
   if (!status?.installed) return 'Not installed';
   if (status.updatable) return 'Update ready';
   if (app.kind === 'payload') return isRunning(app) ? 'Running' : 'Installed';
@@ -68,16 +70,18 @@ function stateWord(app, status, job) {
 }
 
 function stateNote(app, status, latest) {
+  if (status?.foreign) return `${status.foreign.name || 'Another app'} has ${app.titleId} on this console`;
   if (!status?.installed) return latest ? `${showTag(latest.tag)} · ${size(sizeOf(latest))}` : '';
   const have = status.tag ? showTag(status.tag) : 'an earlier version';
   if (status.updatable && latest) return `${have} here, ${showTag(latest.tag)} is out`;
   return status.tag ? `${have}, the newest` : 'Installed by hand';
 }
 
-const Panel = memo(function Panel({app, status, job, onVersions, onRemove}) {
+const Panel = memo(function Panel({app, status, job, onVersions, onRemove, onReplace}) {
   const [a] = washOf(app);
   const tint = readable(a);
   const latest = latestOf(app);
+  const [keep, setKeep] = useState(() => autoUpdates(app.id));
   const action = actionFor(app, status, job);
   const running = job?.state === 'running';
   const held = Boolean(app.hold && !status?.installed);
@@ -122,13 +126,18 @@ const Panel = memo(function Panel({app, status, job, onVersions, onRemove}) {
           <Button icon="layers" label="Versions" focusKey="page:main" autoFocus onPress={onVersions} />
         ) : (
           <Button primary color={a} icon={action.icon} label={action.label} focusKey="page:main" autoFocus
-            disabled={action.disabled} onPress={() => runAction(app, action)} />
+            disabled={action.disabled} onPress={() => (action.kind === 'replace' ? onReplace() : runAction(app, action))} />
         )}
       </View>
       <View className="h-[1px] bg-white/10" />
       <View className="gap-[8px]">
         <Row icon="layers" label="Versions" detail={`${(app.releases || []).length} releases`} onPress={onVersions} />
-        {app.kind === 'app' && canRollBack(app) && !job ? (
+        {status?.installed && !app.self ? (
+          <Row icon="refresh" label="Keep it updated" detail={prefs.autoUpdate ? 'On for every app in Settings' : null}
+            right={<Switch on={prefs.autoUpdate || keep} />}
+            onPress={() => { if (prefs.autoUpdate) return; setAutoUpdate(app.id, !keep); setKeep(!keep); play(toggleSound); }} />
+        ) : null}
+        {app.kind === 'app' && !status?.foreign && canRollBack(app) && !job ? (
           <Row icon="rollback" label="Roll back" onPress={() => enqueue(app, 'rollback')} />
         ) : null}
         {slots.length && status?.installed ? (
@@ -175,7 +184,7 @@ export function AppScreen({params, hide, covered}) {
   const app = appById(params.id);
   const scan = useSyncExternalStore(subscribeConsole, consoleState);
   const jobs = useSyncExternalStore(subscribeJobs, getJobs);
-  const [dialog, setDialog] = useState(null);
+  const [dialog, setDialog] = useState(params.ask || null);
   const status = app ? scan.apps[app.id] : null;
   const job = app ? jobs.find(j => j.appId === app.id && (j.state === 'queued' || j.state === 'running')) : null;
   const finished = useRef(null);
@@ -199,11 +208,12 @@ export function AppScreen({params, hide, covered}) {
   const icon = iconOf(app);
   const notes = latest ? notesSummary(latest.notes, 4) : [];
   const chips = [latest ? showTag(latest.tag) : null, latest ? size(sizeOf(latest)) : null, app.titleId,
-    app.kind === 'payload' ? 'Payload' : null, LANES[app.lane]?.label].filter(Boolean);
+    app.kind === 'payload' && sectionOf(app) !== 'payloads' ? 'Payload' : null, sectionName(sectionOf(app))].filter(Boolean);
+  const shots = shotsOf(app);
   const pcCopy = (app.needs || []).some(n => n.check === 'path');
   return (
     <FocusScope autoFocus focusKey="screen-app" inert={covered} onBack={onBack}>
-      <View className={hide || frostedPage(Boolean(dialog)) ? 'hidden' : 'absolute inset-0'}>
+      <View className={hide || frostedPage(dialog === 'remove' || Boolean(dialog === 'replace' && status?.foreign)) ? 'hidden' : 'absolute inset-0'}>
         <View className="absolute left-0 top-0 bottom-0 w-[800px] bg-gradient-to-r from-ink/75 via-ink/45 to-transparent" pointerEvents="none" />
         <ScrollView revealAlign="start" revealMargin={24} className="absolute" style={{left: px(64), top: px(0), width: px(LEFT_W), bottom: 0}}>
           <View className="gap-[18px]" style={{paddingTop: px(56), paddingBottom: px(120)}}>
@@ -212,11 +222,15 @@ export function AppScreen({params, hide, covered}) {
               {icon ? <Image source={icon} style={{width: px(112), height: px(112), borderRadius: px(26)}} /> : null}
               <View className="flex-1 gap-[6px]">
                 <Text numberOfLines={2} className="font-display text-[42px] leading-[48px] text-snow">{app.name}</Text>
-                {latest ? <Text className="font-mid text-[15px] text-soft">{`theghostonline  ·  Released ${ago(latest.date)}`}</Text> : null}
+                {latest ? <Text className="font-mid text-[15px] text-soft">{`${app.author || 'theghostonline'}${app.origin === 'community' ? '  ·  GitHub' : ''}  ·  Released ${ago(latest.date)}`}</Text> : null}
               </View>
             </motion.View>
             <View className="flex-row flex-wrap gap-[8px]">
+              {app.origin === 'community' ? <Chip tone="accent">Community</Chip> : null}
+              {app.verified ? <Chip tone="good">Verified developer</Chip> : null}
               {chips.map(chip => <Chip key={chip}>{chip}</Chip>)}
+              {app.origin === 'community' && app.license ? <Chip>{app.license}</Chip> : null}
+              {app.checks?.kernel ? <Chip tone="warn">Kernel access</Chip> : null}
               {pcCopy ? <Chip tone="warn">Needs your own PC copy</Chip> : null}
             </View>
             {app.hold ? (
@@ -225,7 +239,7 @@ export function AppScreen({params, hide, covered}) {
                 <Text className="flex-1 font-inter text-[16px] leading-[23px] text-soft">{app.holdNote || app.hold}</Text>
               </View>
             ) : null}
-            {(app.about || [app.tagline]).filter(Boolean).map(p => (
+            {(app.about?.length ? app.about : [app.tagline]).filter(Boolean).map(p => (
               <Text key={p} className="font-inter text-[17px] leading-[26px] text-snow/90">{p}</Text>
             ))}
             {notes.length ? (
@@ -253,6 +267,17 @@ export function AppScreen({params, hide, covered}) {
                 ))}
               </View>
             ) : null}
+            {shots.length ? (
+              <View className="flex-row flex-wrap" style={{gap: px(SHOT_GAP)}}>
+                {shots.map((shot, i) => (
+                  <View key={shot.uri} focusKey={`page:shot${i}`} onPress={() => nav.push('shot', {id: app.id, index: i})}
+                    className="rounded-[14px] border-2 border-transparent focused:border-snow overflow-hidden"
+                    style={{width: px(SHOT_W), height: px(SHOT_W * 9 / 16)}}>
+                    <Image source={shot} resizeMode="cover" style={{width: px(SHOT_W) - 4, height: px(SHOT_W * 9 / 16) - 4}} />
+                  </View>
+                ))}
+              </View>
+            ) : null}
             {(app.needs || []).length ? (
               <View focusKey="page:needs" onPress={() => {}} className="gap-[6px] p-[18px] rounded-2xl bg-white/5 border-2 border-white/10 focused:border-white/40">
                 <Text className="font-heavy text-[18px] text-snow">You need</Text>
@@ -263,12 +288,24 @@ export function AppScreen({params, hide, covered}) {
         </ScrollView>
         <FocusScope focusKey="page-panel">
           <Panel app={app} status={status} job={job} onVersions={() => nav.push('versions', {id: app.id})}
-            onRemove={() => setDialog('remove')} />
+            onRemove={() => setDialog('remove')} onReplace={() => setDialog('replace')} />
         </FocusScope>
         <View className="absolute right-[64px] bottom-[18px]">
           <Hints items={[['cross', 'Select'], ['circle', 'Back']]} />
         </View>
       </View>
+      {dialog === 'replace' && status?.foreign ? (
+        <Dialog focusKey="dialog-replace" title={`Replace ${status.foreign.name || 'the app'}?`} color={COLOR.warn} onClose={() => setDialog(null)}>
+          <Text className="font-inter text-[16px] leading-[23px] text-soft">
+            {`${status.foreign.name || 'Another app'} uses the same title ID (${app.titleId}), so only one of them can be on this console. ${app.short || app.name} takes its place. Roll back brings it back.`}
+          </Text>
+          <View className="flex-row gap-[12px]">
+            <Button label="Cancel" focusKey="dialog-replace:cancel" autoFocus onPress={() => setDialog(null)} />
+            <Button primary color={a} icon="download" label="Replace" focusKey="dialog-replace:ok"
+              onPress={() => { setDialog(null); runAction(app, {kind: 'replace'}); setTimeout(() => focusKey('page:main'), 50); }} />
+          </View>
+        </Dialog>
+      ) : null}
       {dialog === 'remove' ? (
         <Dialog focusKey="dialog-remove" title={`Remove ${app.short || app.name}?`} color={COLOR.bad} onClose={() => setDialog(null)}>
           <Text className="font-inter text-[16px] leading-[23px] text-soft">
@@ -282,6 +319,30 @@ export function AppScreen({params, hide, covered}) {
           </View>
         </Dialog>
       ) : null}
+    </FocusScope>
+  );
+}
+
+// --- a screenshot, full screen -------------------------------------------------------------------------
+
+/** One screenshot over the whole screen: Cross shows the next one, Circle goes back to the page. */
+export function ShotScreen({params, hide, covered}) {
+  const nav = useNav();
+  const app = appById(params.id);
+  const shots = shotsOf(app);
+  const [index, setIndex] = useState(params.index || 0);
+  if (!app || !shots.length) return null;
+  const shot = shots[index % shots.length];
+  return (
+    <FocusScope autoFocus focusKey="screen-shot" inert={covered} onBack={() => nav.pop()}>
+      <View className={hide ? 'hidden' : 'absolute inset-0 bg-ink'}>
+        <View focusKey="shot:frame" autoFocus onPress={() => setIndex(i => (i + 1) % shots.length)} className="absolute inset-0">
+          <Image source={shot} resizeMode="contain" style={{position: 'absolute', left: 0, top: 0, width: px(1280), height: px(720)}} />
+        </View>
+        <View className="absolute right-[64px] bottom-[18px]">
+          <Hints items={[shots.length > 1 ? ['cross', `Next  ${index % shots.length + 1}/${shots.length}`] : null, ['circle', 'Back']]} />
+        </View>
+      </View>
     </FocusScope>
   );
 }

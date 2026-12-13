@@ -72,13 +72,15 @@ export function binFor(path) {
   return drive ? `${drive}/.ghostlauncher-trash` : '/data/ghostlauncher/trash';
 }
 let timer = null;
+let trashed = 0;
 
 /** Moves a folder or file out of the way at once and deletes it later, in slices. */
 export function trash(path) {
   if (!FileSystem.exists(path)) return;
   const bin = binFor(path);
   FileSystem.mkdir(bin, {recursive: true});
-  const target = `${bin}/${path.split('/').pop()}-${Date.now()}`;
+  // Two of the same name in one millisecond (an app and the version kept for Roll back) need two names.
+  const target = `${bin}/${path.split('/').pop()}-${Date.now()}-${++trashed}`;
   FileSystem.rename(path, target);
   queue.push(target);
   pump();

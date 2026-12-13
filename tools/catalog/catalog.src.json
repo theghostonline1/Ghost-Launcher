@@ -22,6 +22,49 @@
       "name": "Online"
     }
   ],
+  "community": {"pub": "6f60307a34586491776e521634b1b21f814ebcdada6d19acee04584369a1ef5e", "url": "https://theghostonline.dev/launcher/c1/community.json"},
+  "sections": [
+    {
+      "id": "emulators",
+      "name": "Emulators",
+      "icon": "ps5"
+    },
+    {
+      "id": "games",
+      "name": "Games & ports",
+      "icon": "star"
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "icon": "play"
+    },
+    {
+      "id": "tools",
+      "name": "Tools",
+      "icon": "sliders"
+    },
+    {
+      "id": "payloads",
+      "name": "Payloads",
+      "icon": "layers"
+    },
+    {
+      "id": "vr",
+      "name": "PS VR2",
+      "icon": "vr2"
+    },
+    {
+      "id": "online",
+      "name": "Online",
+      "icon": "globe"
+    },
+    {
+      "id": "dev",
+      "name": "Developer",
+      "icon": "server"
+    }
+  ],
   "featured": [
     "Ghost-VR",
     "Ghost-Stream",
@@ -36,6 +79,9 @@
       "repo": "theghostonline/Ghost-VR",
       "name": "Ghost VR",
       "lane": "vr",
+      "section": "vr",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
       "titleId": "PPSA99480",
       "wash": [
@@ -106,8 +152,11 @@
       "repo": "theghostonline/PS5VR",
       "name": "PS5VR",
       "lane": "vr",
+      "section": "vr",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
-      "titleId": "PPSA99177",
+      "titleId": "PPSA97350",
       "wash": [
         "#2f7fe0",
         "#5ad1ff"
@@ -132,7 +181,7 @@
       ],
       "assets": [
         {
-          "match": "PPSA99177.zip",
+          "match": "PPSA97350.zip",
           "install": "app"
         },
         {
@@ -150,6 +199,9 @@
       "repo": "theghostonline/Ghost-Play",
       "name": "Ghost Play",
       "lane": "apps",
+      "section": "media",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
       "titleId": "PPSA99461",
       "wash": [
@@ -191,6 +243,9 @@
       "repo": "theghostonline/Ghost-Stream",
       "name": "Ghost Stream",
       "lane": "apps",
+      "section": "media",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
       "titleId": "PPSA99460",
       "wash": [
@@ -246,6 +301,9 @@
       "repo": "theghostonline/Nuvio-PS5",
       "name": "Nuvio PS5",
       "lane": "apps",
+      "section": "media",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
       "titleId": "PPSA99176",
       "wash": [
@@ -294,6 +352,9 @@
       "repo": "theghostonline/PS5-Game-Updater",
       "name": "Game Updater",
       "lane": "apps",
+      "section": "tools",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
       "titleId": "PPSA99440",
       "wash": [
@@ -342,6 +403,9 @@
       "repo": "theghostonline/PS5-LZ4-Compression",
       "name": "LZ4 Compression",
       "lane": "apps",
+      "section": "tools",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
       "titleId": "PPSA99420",
       "wash": [
@@ -389,6 +453,9 @@
       "repo": "theghostonline/Hitman-PS5",
       "name": "HITMAN 3 Online",
       "lane": "online",
+      "section": "online",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
       "wash": [
         "#e3313a",
@@ -464,6 +531,9 @@
       "repo": "theghostonline/007-First-Light-PS5",
       "name": "007 First Light Online",
       "lane": "online",
+      "section": "online",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
       "wash": [
         "#f0cd72",
@@ -531,6 +601,9 @@
       "name": "Gran Turismo 7 Online",
       "short": "GT7 Online",
       "lane": "online",
+      "section": "online",
+      "origin": "first",
+      "author": "theghostonline",
       "kind": "app",
       "wash": [
         "#3d7dff",

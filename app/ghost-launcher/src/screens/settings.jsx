@@ -58,9 +58,11 @@ function General() {
       <SwitchRow pref="vibration" label="Vibration" />
       <SwitchRow pref="lightBar" label="Controller light in the app's colour" />
       <SwitchRow pref="motion" label="Motion" after={on => { try { if (hasStage()) Stage.setMotion(on); } catch { /* none */ } }} />
-      <SwitchRow pref="autoUpdate" label="Update my apps when Ghost Launcher opens" />
+      <SwitchRow pref="autoUpdate" label="Keep every app updated" />
       <SwitchRow pref="checkStore" label="Tell me when Ghost Launcher has an update" />
       <SwitchRow pref="betas" label="Show betas" />
+      <SwitchRow pref="community" label="Show community apps" />
+      <SwitchRow pref="stats" label="Count my installs (anonymous)" />
     </View>
   );
 }

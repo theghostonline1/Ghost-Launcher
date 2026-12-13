@@ -10,7 +10,7 @@ import {focusKey} from './focus.jsx';
 const NavContext = createContext(null);
 export const useNav = () => useContext(NavContext);
 
-export const TABS = ['discover', 'apps', 'vr', 'online', 'library', 'settings'];
+export const TABS = ['discover', 'browse', 'library', 'settings'];
 
 export function Navigator({screens, initialTab = 'discover', onTabChange, chrome, children}) {
   const ids = useRef(0);
@@ -58,10 +58,12 @@ export function Navigator({screens, initialTab = 'discover', onTabChange, chrome
   const Home = screens.discover;
   // L1/R1 move between the tabs from anywhere on a main screen (focusing a tab opens it).
   const onAction = useCallback(action => {
-    if (covered || (action !== 'l1' && action !== 'r1')) return false;
+    if (covered) return false;
+    if (action === 'options') { push('search'); return true; }
+    if (action !== 'l1' && action !== 'r1') return false;
     const next = TABS[(TABS.indexOf(tab) + (action === 'r1' ? 1 : TABS.length - 1)) % TABS.length];
     return focusKey(`tab:${next}`);
-  }, [covered, tab]);
+  }, [covered, tab, push]);
   return (
     <NavContext.Provider value={nav}>
       <View className="absolute inset-0">

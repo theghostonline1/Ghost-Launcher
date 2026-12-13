@@ -20,7 +20,8 @@ import {View, Text, Image, motion, useNavigationEvents} from '@ps5-react/core';
 import markGhost from '../../assets/mark-ghost.png';
 import {play, quiet, tick as tickSound, focus as focusSound, buzz} from '../../sounds.js';
 import {iconOf} from '../data/catalog.js';
-import {BRAND_PAIR, INK, LANES, alpha, mix, readable, washOf} from '../theme.js';
+import {BRAND_PAIR, INK, alpha, mix, readable, washOf} from '../theme.js';
+import {sectionName, sectionOf, sections} from '../data/catalog.js';
 import {registerHalo} from './stage.jsx';
 import {Badge, badgeOf} from './card.jsx';
 import {COLOR, Icon, px} from './kit.jsx';
@@ -77,7 +78,7 @@ function lineFor(app, status, job, soon) {
   if (job) return {text: job.state === 'running' ? `${Math.round(job.progress * 100)}%` : 'In the queue', color: COLOR.gold};
   if (status?.updatable) return {text: 'Update ready', color: COLOR.gold};
   if (status?.installed) return {text: 'Installed', color: '#8fdab2'};
-  return {text: LANES[app.lane]?.label || '', color: COLOR.soft};
+  return {text: sectionName(sectionOf(app)), color: COLOR.soft};
 }
 
 function CardFace({app, status, job, soon}) {
@@ -86,7 +87,7 @@ function CardFace({app, status, job, soon}) {
   const icon = iconOf(app);
   const badge = soon ? null : app.hold ? {label: '', tone: 'soft', icon: 'lock'} : badgeOf(app, status, job);
   const line = lineFor(app, status, job, soon);
-  const suit = LANES[app.lane]?.icon || 'grid';
+  const suit = sections().find(s => s.id === sectionOf(app))?.icon || 'grid';
   return (
     <View className="absolute inset-0 overflow-hidden" style={{borderRadius: px(RADIUS_PX),
       backgroundGradient: {type: 'linear', angle: 160, stops: [{color: mix(a, INK, 0.08)}, {color: mix(b, INK, 0.5)}, {color: mix(b, INK, 0.8)}]}}}>

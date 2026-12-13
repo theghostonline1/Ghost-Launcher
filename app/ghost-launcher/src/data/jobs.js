@@ -107,7 +107,7 @@ async function pump() {
   };
   try {
     if (!app) throw new Error('This project is no longer in the catalog');
-    if (job.action === 'remove') { job.step = 'remove'; emit(); removeApp(app); }
+    if (job.action === 'remove') { job.step = 'remove'; emit(); await removeApp(app); }
     else if (job.action === 'rollback') { job.step = 'finish'; emit(); rollBack(app); }
     else await runJob(job, job.plan, app, report, () => job.cancelled);
     job.state = 'done';

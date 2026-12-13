@@ -129,9 +129,10 @@ export function Chip({children, tone}) {
     <View className={tone === 'good' ? 'h-[26px] px-[10px] justify-center rounded-full bg-good/20 border border-good/60'
       : tone === 'bad' ? 'h-[26px] px-[10px] justify-center rounded-full bg-bad/20 border border-bad/60'
         : tone === 'warn' ? 'h-[26px] px-[10px] justify-center rounded-full bg-warn/20 border border-warn/60'
-          : 'h-[26px] px-[10px] justify-center rounded-full bg-ink/60 border border-line'}>
+          : tone === 'accent' ? 'h-[26px] px-[10px] justify-center rounded-full bg-accent/25 border border-accent/70'
+            : 'h-[26px] px-[10px] justify-center rounded-full bg-ink/60 border border-line'}>
       <Text className={tone === 'good' ? 'font-semi text-[12px] text-good' : tone === 'bad' ? 'font-semi text-[12px] text-bad'
-        : tone === 'warn' ? 'font-semi text-[12px] text-warn' : 'font-semi text-[12px] text-soft'}>{children}</Text>
+        : tone === 'warn' ? 'font-semi text-[12px] text-warn' : tone === 'accent' ? 'font-semi text-[12px] text-snow' : 'font-semi text-[12px] text-soft'}>{children}</Text>
     </View>
   );
 }

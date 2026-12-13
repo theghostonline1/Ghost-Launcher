@@ -12,10 +12,12 @@
 // Every download is checked against the SHA-256 in the signed catalog (natively, while it streams).
 import {Archives, Downloads, FileSystem} from '@ps5-react/core';
 import {DATA_DIR, note, prefs, receiptOf, setReceipt} from './state.js';
-import {appFolder, paramOf, scanApp} from './console.js';
+import {appFolder, isOwnName, paramOf, scanApp, titleNameOf} from './console.js';
 import {latestOf} from './catalog.js';
 import {appRootIn, entriesOf, homebrewOf, openUp, swapInto, trash} from './files.js';
 import {autoloads, placeInSlot, removeSlot, setAutoload, slotOf} from './pm.js';
+import {countInstall} from './stats.js';
+import {request} from './net.js';
 
 const DL = `${DATA_DIR}/dl`;
 const STAGE = '.ghostlauncher-stage';
@@ -66,12 +68,35 @@ function freeSpace(path, need) {
   }
 }
 
+// A new title's first launch makes its save-data image on the console's own storage: about 2.1 GB, whatever
+// the app's size (seen on the console: 810 MB free gave createImageFile 0x80a40010 and an error dialog).
+const FIRST_LAUNCH = 2.1e9;
+
+function firstLaunchSpace(alsoHere) {
+  for (const path of ['/user', '/data']) {
+    try {
+      const {free} = FileSystem.diskUsage(path);
+      if (!free) continue;
+      const need = FIRST_LAUNCH + alsoHere;
+      if (free < need) fail(`Not enough space: a new app needs about ${(need / 1e9).toFixed(1)} GB free on the console's own storage to start the first time, ${(free / 1e9).toFixed(1)} GB is free`);
+      return;
+    } catch (error) {
+      if (error.user) throw error;
+    }
+  }
+}
+
 /** Runs a planned job. `report({step, received, total, written, speed})` drives the screens. */
 export async function runJob(job, plan, app, report, cancelled) {
   FileSystem.mkdir(DL, {recursive: true});
   const existing = app.titleId ? appFolder(app.titleId) : null;
   const home = existing ? homebrewOf(existing) : installRoot();
-  freeSpace(home, plan.total * 2.2 + 256e6);
+  const need = plan.total * 2.2 + 256e6;
+  freeSpace(home, need);
+  const internal = home.startsWith('/data') || home.startsWith('/user');
+  if (app.kind === 'app' && plan.assets.some(a => a.install === 'app') && !(existing && receiptOf(app.id)?.tag)) {
+    firstLaunchSpace(internal ? need : 0);
+  }
 
   // 1. Download (each asset checked against its SHA-256 as it streams).
   report({step: 'download', received: 0, total: plan.total});
@@ -157,7 +182,9 @@ export async function runJob(job, plan, app, report, cancelled) {
   }
   for (const path of Object.values(files)) { try { if (FileSystem.exists(path)) FileSystem.remove(path); } catch { /* a leftover download */ } }
   receipt.tag = plan.release.tag;
+  const firstInstall = !receiptOf(app.id)?.tag;
   setReceipt(app.id, receipt);
+  if (firstInstall) countInstall(app, plan.release.tag);
   note(`install: ${app.id} ${plan.release.tag} (${plan.assets.map(a => a.name).join(', ')})`);
   return {folder};
 }
@@ -185,7 +212,9 @@ export function rollBack(app) {
   FileSystem.rename(swap, backup);
   const param = paramOf(folder);
   const receipt = receiptOf(app.id);
-  setReceipt(app.id, receipt ? {...receipt, tag: null, contentVersion: param?.contentVersion, folder} : null);
+  // Rolling back a Replace puts the other app back: it isn't this project's any more.
+  const own = isOwnName(app, titleNameOf(param));
+  setReceipt(app.id, receipt && own ? {...receipt, tag: null, contentVersion: param?.contentVersion, folder} : null);
   note(`rollback: ${app.id} to ${param?.contentVersion}`);
 }
 
@@ -196,10 +225,31 @@ export const canRollBack = app => {
   try { return FileSystem.exists(backup) && entriesOf(backup).length > 0; } catch { return false; }
 };
 
-/** Removes the app folder and payload slots (saved data elsewhere stays). */
-export function removeApp(app) {
+// ShadowMountPlus (1.7 on) answers on this port by default; its uninstall takes the home screen tile away.
+const SMP_UNINSTALL = 'http://127.0.0.1:10101/api/v1/games/uninstall';
+
+async function removeTile(titleId) {
+  try {
+    const response = await request(SMP_UNINSTALL, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({title_id: titleId}), maxBytes: 65536}, 8000);
+    note(`remove: ShadowMountPlus uninstall ${titleId}: HTTP ${response.status}`);
+    return response.status === 200;
+  } catch (error) {
+    note(`remove: ShadowMountPlus uninstall ${titleId}: ${error.message}`);
+    return false;
+  }
+}
+
+/** Removes the app folder, its home screen tile, the version kept for Roll back and payload slots
+ * (saved data elsewhere stays). */
+export async function removeApp(app) {
   const folder = app.titleId ? appFolder(app.titleId) : null;
-  if (folder) trash(folder);
+  if (folder) {
+    await removeTile(app.titleId);
+    const backup = `${homebrewOf(folder)}/${PREVIOUS}/${app.titleId}`;
+    if (FileSystem.exists(folder)) trash(folder);
+    if (FileSystem.exists(backup)) trash(backup);
+  }
   for (const slot of new Set((app.releases || []).flatMap(r => r.assets.filter(a => a.install === 'payload').map(a => a.slot)))) {
     if (slotOf(slot)) removeSlot(slot);
   }

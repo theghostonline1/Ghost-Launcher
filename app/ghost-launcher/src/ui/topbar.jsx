@@ -22,8 +22,8 @@ import {getJobs, subscribeJobs} from '../data/jobs.js';
 import {consoleState, subscribeConsole} from '../data/console.js';
 import {appEvents} from '../app/events.js';
 
-const LABELS = {discover: 'Discover', apps: 'Apps', vr: 'PS VR2', online: 'Online', library: 'Library', settings: 'Settings'};
-const ICONS = {discover: 'sparkle', apps: 'grid', vr: 'vr2', online: 'globe', library: 'library', settings: 'settings'};
+const LABELS = {discover: 'Discover', browse: 'Browse', library: 'Library', settings: 'Settings'};
+const ICONS = {discover: 'sparkle', browse: 'grid', library: 'library', settings: 'settings'};
 const TAB_W = 112, GAP = 4;
 const STEP = TAB_W + GAP;
 const ring = colors => ({type: 'conic', width: 3, stops: colors.map((color, i) => ({color, offset: i / (colors.length - 1)}))});
