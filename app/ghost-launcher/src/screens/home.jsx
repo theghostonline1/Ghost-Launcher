@@ -88,7 +88,7 @@ const Action = memo(function Action({item, status, job}) {
   );
 });
 
-export function HomeScreen({tab, hide, covered}) {
+export function HomeScreen({tab, hide, covered, active}) {
   const nav = useNav();
   const info = useSyncExternalStore(subscribeCatalog, catalogState);
   const scan = useSyncExternalStore(subscribeConsole, consoleState);
@@ -104,6 +104,13 @@ export function HomeScreen({tab, hide, covered}) {
   const jobOf = useCallback(app => jobs.find(j => j.appId === app.id && (j.state === 'queued' || j.state === 'running')) || null, [jobs]);
   const statusOf = useCallback(app => scan.apps[app.id] || null, [scan]);
 
+  // Discover stays mounted under the other tabs, so its autoFocus only runs once. Coming back to it
+  // goes straight into the deck, as every other tab does when it opens (it used to stay on the tab bar).
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (active && !wasActive.current) focusKey(`screen-${tab}`);
+    wasActive.current = active;
+  }, [active, tab]);
   useEffect(() => { if (!hide) { setMood(tab === 'discover' ? 'hero' : 'browse'); if (centerRef.current) lightFor(centerRef.current.soon ? null : centerRef.current.app); } }, [hide, tab]);
   const onCenter = useCallback(item => {
     remembered.set(tab, item.key);
