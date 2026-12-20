@@ -8,22 +8,21 @@ import {View, Text} from '@ps5-react/core';
 import {Button} from '../ui/kit.jsx';
 import {Dialog} from '../ui/dialog.jsx';
 import {notesSummary} from '../ui/notes.js';
-import {latestOf, storeApp} from '../data/catalog.js';
+import {latestOf, storeApp, storeUpdate} from '../data/catalog.js';
 import {enqueue} from '../data/jobs.js';
 import {note, prefs, skippedStore, skipStoreVersion} from '../data/state.js';
-import {compareTags, showTag} from '../data/versions.js';
+import {showTag} from '../data/versions.js';
 import {restartSelf} from '../data/helper.js';
-import {VERSION} from '../version.js';
+import {PACKAGE, VERSION} from '../version.js';
 import {appEvents, showToast} from '../app/events.js';
 
 export function SelfUpdate() {
   const [offer, setOffer] = useState(null);
   useEffect(() => appEvents.on('self-check', ({manual}) => {
-    const self = storeApp();
-    const latest = self ? latestOf(self) : null;
-    const newer = latest && compareTags(latest.tag, VERSION) > 0;
+    const latest = latestOf(storeApp());
+    const newer = storeUpdate(VERSION, PACKAGE);
     note(`self-check: ${VERSION} here, ${latest ? latest.tag : 'no release'} in the catalog${newer ? ', offering it' : ''}`);
-    if (newer && (manual || (prefs.checkStore && skippedStore() !== latest.tag))) setOffer({kind: 'offer', release: latest});
+    if (newer && (manual || (prefs.checkStore && skippedStore() !== newer.tag))) setOffer({kind: 'offer', release: newer});
     else if (manual) showToast(`Ghost Launcher ${VERSION} is the newest`);
   }), []);
   useEffect(() => appEvents.on('self-updated', () => setOffer({kind: 'restart'})), []);

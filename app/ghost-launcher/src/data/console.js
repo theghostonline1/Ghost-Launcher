@@ -106,7 +106,8 @@ export function scanApp(app) {
       }
       if (!tag && contentVersion) tag = findRelease(app, a => a.install === 'app' && a.contentVersion === contentVersion)?.release.tag || null;
       const want = latest?.assets.find(a => a.install === 'app');
-      const current = Boolean(want && ((tag && compareTags(tag, latest.tag) === 0) || (want.contentVersion && want.contentVersion === contentVersion && !receipt)));
+      // A known version settles it: Nuvio 1.8.0, 1.9.0 and 1.9.1 all have the same contentVersion.
+      const current = Boolean(want && (tag ? compareTags(tag, latest.tag) === 0 : want.contentVersion && want.contentVersion === contentVersion && !receipt));
       parts.push({kind: 'app', name: want?.name || app.titleId, tag, state: current ? 'current' : tag ? 'old' : 'unknown'});
     } else {
       parts.push({kind: 'app', name: app.titleId, tag: null, state: 'missing'});

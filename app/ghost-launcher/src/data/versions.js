@@ -26,6 +26,10 @@ export function compareTags(a, b) {
   return nx === ny ? 0 : nx > ny ? 1 : -1;
 }
 
+/** Ghost Launcher's package version (param.json's XX.YYY.ZZZ) as its release: 02.000.001 is 2.0.1. Other
+ * projects number their packages their own way, so this is only for the launcher's own. */
+export const packageVersion = text => String(text).split('.').map(Number).join('.');
+
 export const isNewer = (a, b) => compareTags(a, b) > 0;
 
 /** "v0.9.14-beta" as "0.9.14 Beta", "v1.2.3" as "1.2.3". */

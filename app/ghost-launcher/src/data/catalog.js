@@ -249,6 +249,15 @@ export function releasesOf(app) {
 
 export const latestOf = app => releasesOf(app)[0] || null;
 
+/** The Ghost Launcher release to offer a build with this version and package version, or null. A release
+ * that is this very package is never offered, whatever the build calls itself: 2.0.1 went out calling
+ * itself 2.0.0 and offered 2.0.1 again after every update. */
+export function storeUpdate(version, packaged) {
+  const latest = latestOf(storeApp());
+  if (!latest || compareTags(latest.tag, version) <= 0) return null;
+  return latest.assets.some(a => a.install === 'app' && a.contentVersion === packaged) ? null : latest;
+}
+
 /** Total download size of a release's installable assets. */
 export const sizeOf = release => (release?.assets || []).reduce((n, a) => n + (a.size || 0), 0);
 
