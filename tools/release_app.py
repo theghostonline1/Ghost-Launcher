@@ -33,7 +33,8 @@ def main():
     ap.add_argument('--no-build', action='store_true')
     a = ap.parse_args()
     react = a.react.resolve()
-    title = json.loads((APP_DIR / 'app.json').read_text())['titleId']
+    config = json.loads((APP_DIR / 'app.json').read_text())
+    title, version = config['titleId'], '.'.join(str(int(n)) for n in config['version'].split('.'))
     if not a.no_build:
         env = {**os.environ, 'LLVM_CONFIG': os.environ.get('LLVM_CONFIG', '/opt/homebrew/opt/llvm/bin/llvm-config')}
         subprocess.run(['npm', 'run', 'build', '--', '--app-dir', str(APP_DIR)], cwd=react, check=True, env=env,
@@ -72,7 +73,7 @@ def main():
     tmp.replace(out)
     shutil.copy2(out, react / 'dist' / f'{title}.zip')   # PS5 React's verify reads its own copy
     subprocess.run([sys.executable, react / 'tools/verify.py', title], cwd=react, check=True, stdout=subprocess.DEVNULL)
-    print(f'{out} ({out.stat().st_size // 1024} KB, sha256 {sha(out)[:16]})')
+    print(f'Ghost Launcher {version}: {out} ({out.stat().st_size // 1024} KB, sha256 {sha(out)[:16]})')
 
 
 if __name__ == '__main__':

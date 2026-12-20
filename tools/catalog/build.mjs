@@ -11,6 +11,7 @@ import {mkdir, readFile, writeFile, copyFile, readdir} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readZipEntry} from './zipmeta.mjs';
+import {compareTags, packageVersion} from '../../app/ghost-launcher/src/data/versions.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, 'out');
@@ -127,6 +128,14 @@ for (const entry of src.apps) {
   apps.push({...fields, art: await artFor(entry.id), releases});
 }
 const storeReleases = await releasesOf({...src.store, assets: [{match: src.store.asset, install: 'app'}]});
+// The launcher reads its own version out of its package: one that disagrees with its release would offer
+// itself on every start (2.0.1 did), so such a release never reaches the catalog.
+const own = storeReleases.slice().sort((a, b) => compareTags(b.tag, a.tag))[0];
+const packaged = own?.assets.find(a => a.install === 'app')?.contentVersion;
+if (own && (!packaged || compareTags(own.tag, packageVersion(packaged)) !== 0)) {
+  console.error(`Ghost Launcher ${own.tag} has package version ${packaged}: the catalog is not rebuilt`);
+  process.exit(1);
+}
 const catalog = {
   schema: src.schema,
   sequence: (previous?.sequence || 0) + 1,

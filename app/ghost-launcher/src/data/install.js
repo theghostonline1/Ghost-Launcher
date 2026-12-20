@@ -72,6 +72,13 @@ function freeSpace(path, need) {
 // the app's size (seen on the console: 810 MB free gave createImageFile 0x80a40010 and an error dialog).
 const FIRST_LAUNCH = 2.1e9;
 
+/** Whether a job puts an app on this console that wasn't here: nothing in its folder, or another store's app on
+ * its title ID. A copy put there by hand is this app already, like Ghost Launcher itself always is the
+ * first time: updating it needs room for the update, not for a first launch. */
+export function isNewHere(app, existing) {
+  return !existing || !(receiptOf(app.id)?.tag || isOwnName(app, titleNameOf(paramOf(existing))));
+}
+
 function firstLaunchSpace(alsoHere) {
   for (const path of ['/user', '/data']) {
     try {
@@ -94,7 +101,7 @@ export async function runJob(job, plan, app, report, cancelled) {
   const need = plan.total * 2.2 + 256e6;
   freeSpace(home, need);
   const internal = home.startsWith('/data') || home.startsWith('/user');
-  if (app.kind === 'app' && plan.assets.some(a => a.install === 'app') && !(existing && receiptOf(app.id)?.tag)) {
+  if (app.kind === 'app' && plan.assets.some(a => a.install === 'app') && isNewHere(app, existing)) {
     firstLaunchSpace(internal ? need : 0);
   }
 
