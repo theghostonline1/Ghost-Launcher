@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Launcher</title>
+<meta name="description" content="A homebrew store for your PS5: every theghostonline app plus community homebrew, installed and kept up to date from the console.">
+<link rel="icon" href="v1/art/Ghost-Launcher/icon.png?v=2f210b8962">
+<style>
+:root { --ink:#0d0c16; --panel:#17152a; --line:#ffffff1f; --snow:#f4f2fa; --soft:#d0cce6; --muted:#9b97b8; --accent:#8466ff; }
+* { box-sizing:border-box; }
+html, body { margin:0; overflow-x:hidden; background:var(--ink); color:var(--snow); font:16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { background:radial-gradient(1200px 700px at 70% -10%, #5b3df055, transparent 60%), radial-gradient(900px 600px at 0% 30%, #3d7dff2e, transparent 60%), var(--ink); min-height:100vh; }
+a { color:inherit; }
+.wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+nav { display:flex; align-items:center; gap:10px; padding:22px 0; font-weight:600; color:var(--soft); }
+nav a { text-decoration:none; } nav a:hover { color:var(--snow); }
+.hero { display:grid; grid-template-columns:auto 1fr; gap:36px; align-items:center; padding:40px 0 10px; }
+.hero img { width:156px; height:156px; border-radius:36px; box-shadow:0 30px 80px #8466ff55; }
+h1 { font-size:56px; line-height:1.05; margin:0 0 12px; letter-spacing:-1px; }
+.lead { font-size:19px; color:var(--soft); max-width:640px; margin:0 0 24px; }
+.btns { display:flex; gap:12px; flex-wrap:wrap; }
+.btn { display:inline-flex; align-items:center; gap:10px; padding:13px 22px; border-radius:16px; font-weight:700; text-decoration:none; border:2px solid var(--line); background:#ffffff0d; }
+.btn.main { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn:hover { border-color:var(--snow); }
+.deck { position:relative; height:300px; margin:40px 0 150px; pointer-events:none; }
+.deck .card { position:absolute; left:50%; top:20px; transform-origin:50% 1700px; }
+.deck .card .tag, .deck .card .facts { display:none; }
+.card { width:184px; min-height:258px; border-radius:20px; padding:16px 14px; text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:linear-gradient(160deg, color-mix(in srgb, var(--a) 92%, var(--ink)), color-mix(in srgb, var(--b) 50%, var(--ink)) 55%, color-mix(in srgb, var(--b) 20%, var(--ink)));
+  border:1px solid #ffffff26; box-shadow:0 18px 50px #0008; transition:transform .25s ease, box-shadow .25s ease; }
+.card img { width:104px; height:104px; border-radius:24px; margin:14px 0 6px; box-shadow:0 10px 24px #0007; }
+.card strong { font-size:17px; line-height:1.2; text-align:center; }
+.card .tag { font-size:12px; line-height:1.4; color:#ffffffc0; text-align:center; }
+.card .facts { margin-top:auto; padding-top:6px; font-size:11px; color:#ffffff99; text-align:center; }
+.card .suit { align-self:flex-start; font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#ffffffa0; height:0; }
+.card.held { filter:saturate(.2); } .card.held img { opacity:.45; } .card.held .tag { color:var(--soft); font-weight:600; }
+.steps { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin:40px 0; }
+.step { background:#ffffff08; border:1px solid var(--line); border-radius:20px; padding:20px 22px; }
+.step b { display:block; font-size:15px; color:var(--accent); margin-bottom:6px; }
+.step p { margin:0; color:var(--soft); }
+code { background:#ffffff14; padding:2px 6px; border-radius:6px; font-size:14px; }
+h2 { font-size:28px; margin:56px 0 18px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(184px, 1fr)); gap:18px; justify-items:center; }
+.grid .card:hover { transform:translateY(-6px); box-shadow:0 24px 60px #0009; }
+footer { margin:70px 0 40px; display:flex; gap:12px; flex-wrap:wrap; color:var(--muted); align-items:center; }
+@media (max-width:820px) {
+  .hero { grid-template-columns:1fr; text-align:center; justify-items:center; } .hero img { width:120px; height:120px; }
+  h1 { font-size:42px; } .btns { justify-content:center; } .deck { display:none; } .steps { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="https://theghostonline.dev/">theghostonline</a><span>/</span><span>Ghost Launcher</span></nav>
+<section class="hero">
+  <img src="v1/art/Ghost-Launcher/icon.png?v=2f210b8962" alt="">
+  <div>
+    <h1>Ghost Launcher</h1>
+    <p class="lead">A homebrew store for your PS5. Every theghostonline app plus homebrew from other developers, installed and kept up to date from the console.</p>
+    <div class="btns">
+      <a class="btn main" href="https://github.com/theghostonline1/Ghost-Launcher/releases/latest">Download 2.0.2</a>
+      <a class="btn" href="https://github.com/theghostonline1/Ghost-Launcher">Source</a>
+      <a class="btn" href="https://discord.gg/U9zkVYfJMN">Discord</a>
+      <a class="btn" href="https://theghostonline.dev/launcher/submit">Add your app</a>
+    </div>
+  </div>
+</section>
+<div class="deck" aria-hidden="true">
+<a class="card" tabindex="-1" href="https://github.com/theghostonline1/Ghost-VR" style="--a:#8466ff;--b:#3d7dff;transform:translateX(-50%) rotate(-26.00deg)">
+  <span class="suit">PS VR2</span>
+  <img src="v1/art/Ghost-VR/icon.png?v=3df642b17f" alt="" loading="lazy">
+  <strong>Ghost VR</strong>
+  <span class="tag">PS4 PS VR, PC VR, flat PC and Quest games on PS VR2, from one app.</span>
+  <span class="facts">1.4.13  ·  94.5 MB  ·  updated today</span>
+</a><a class="card" tabindex="-1" href="https://github.com/theghostonline1/Ghost-Play" style="--a:#8466ff;--b:#d04dff;transform:translateX(-50%) rotate(-20.80deg)">
+  <span class="suit">Apps</span>
+  <img src="v1/art/Ghost-Play/icon.png?v=eddad3f14e" alt="" loading="lazy">
+  <strong>Ghost Play</strong>
+  <span class="tag">A media player for your files, shares, media servers, IPTV and torrents, with 4K HDR.</span>
+  <span class="facts">1.2.0  ·  26.0 MB  ·  updated 6 weeks ago</span>
+</a><a class="card" tabindex="-1" href="https://github.com/theghostonline1/Ghost-Stream" style="--a:#ff6f91;--b:#7b4dff;transform:translateX(-50%) rotate(-15.60deg)">
+  <span class="suit">Apps</span>
+  <img src="v1/art/Ghost-Stream/icon.png?v=9d79785a14" alt="" loading="lazy">
+  <strong>Ghost Stream</strong>
+  <span class="tag">Stream your PS5 to a PC, a Mac or OBS, encoded on the console&#x27;s own hardware.</span>
+  <span class="facts">1.0.2  ·  16.4 MB  ·  updated today</span>
+</a><a class="card" tabindex="-1" href="https://github.com/theghostonline1/PS5-LZ4-Compression" style="--a:#2fa862;--b:#0f6b3a;transform:translateX(-50%) rotate(-10.40deg)">
+  <span class="suit">Apps</span>
+  <img src="v1/art/PS5-LZ4-Compression/icon.png?v=73b938474f" alt="" loading="lazy">
+  <strong>LZ4 Compression</strong>
+  <span class="tag">Shrink your installed games right on the console.</span>
+  <span class="facts">1.6.6  ·  16.3 MB  ·  updated today</span>
+</a><a class="card" tabindex="-1" href="https://github.com/theghostonline1/Hitman-PS5" style="--a:#e3313a;--b:#7a1118;transform:translateX(-50%) rotate(-5.20deg)">
+  <span class="suit">Online</span>
+  <img src="v1/art/Hitman-PS5/icon.png?v=2e4fd52170" alt="" loading="lazy">
+  <strong>HITMAN 3 Online</strong>
+  <span class="tag">HITMAN 3 online on a jailbroken PS5, with the server running on the console.</span>
+  <span class="facts">0.5.3  ·  48.5 MB  ·  updated today</span>
+</a><a class="card" tabindex="-1" href="https://github.com/theghostonline1/007-First-Light-PS5" style="--a:#f0cd72;--b:#a87a25;transform:translateX(-50%) rotate(0.00deg)">
+  <span class="suit">Online</span>
+  <img src="v1/art/007-First-Light-PS5/icon.png?v=4c8f7065ac" alt="" loading="lazy">
+  <strong>007 First Light Online</strong>
+  <span class="tag">TacSim, challenges and leaderboards in 007 First Light, with the server inside the payload.</span>
+  <span class="facts">0.4.2  ·  15.1 MB  ·  updated today</span>
+</a><a class="card" tabindex="-1" href="https://github.com/theghostonline1/PS5VR" style="--a:#2f7fe0;--b:#5ad1ff;transform:translateX(-50%) rotate(5.20deg)">
+  <span class="suit">PS VR2</span>
+  <img src="v1/art/PS5VR/icon.png?v=178fe3bb8f" alt="" loading="lazy">
+  <strong>PS5VR</strong>
+  <span class="tag">A VR video player for PS VR2. 180, 360, 3D and up to 8K.</span>
+  <span class="facts">1.3.42  ·  163.8 MB  ·  updated 2 weeks ago</span>
+</a><a class="card" tabindex="-1" href="https://github.com/theghostonline1/Nuvio-PS5" style="--a:#7b4dff;--b:#2fd4c0;transform:translateX(-50%) rotate(10.40deg)">
+  <span class="suit">Apps</span>
+  <img src="v1/art/Nuvio-PS5/icon.png?v=db49b50032" alt="" loading="lazy">
+  <strong>Nuvio PS5</strong>
+  <span class="tag">Nuvio as a PS5 app, with its own 4K HDR player.</span>
+  <span class="facts">1.9.2  ·  30.5 MB  ·  updated today</span>
+</a><a class="card held" tabindex="-1" href="https://github.com/theghostonline1/PS5-Game-Updater" style="--a:#4a4858;--b:#22212c;transform:translateX(-50%) rotate(15.60deg)">
+  <span class="suit">Apps</span>
+  <img src="v1/art/PS5-Game-Updater/icon.png?v=aba921d86b" alt="" loading="lazy">
+  <strong>Game Updater</strong>
+  <span class="tag">Needs fpkg on 13.60</span>
+  <span class="facts">1.1.2  ·  22.7 MB  ·  updated 2 months ago</span>
+</a><a class="card" tabindex="-1" href="https://github.com/theghostonline1/GT7-PS5" style="--a:#3d7dff;--b:#ec3446;transform:translateX(-50%) rotate(20.80deg)">
+  <span class="suit">Online</span>
+  <img src="v1/art/GT7-PS5/icon.png?v=b96de9c774" alt="" loading="lazy">
+  <strong>GT7 Online</strong>
+  <span class="tag">Gran Turismo 7 online on a jailbroken PS5, with the server running on the console.</span>
+  <span class="facts">0.2.3  ·  15.0 MB  ·  updated today</span>
+</a><a class="card" tabindex="-1" href="https://github.com/theghostonline1/RDR2-PS5-PORT" style="--a:#e8622c;--b:#7a1420;transform:translateX(-50%) rotate(26.00deg)">
+  <span class="suit">Apps</span>
+  <img src="v1/art/RDR2-PS5-PORT/icon.png?v=3a723ea899" alt="" loading="lazy">
+  <strong>RDR2 PS5 PORT</strong>
+  <span class="tag">A free, unofficial mod for your own PS4 copy of Red Dead Redemption 2.</span>
+  <span class="facts">1.1.1  ·  11.5 MB  ·  updated today</span>
+</a>
+</div>
+<div class="steps">
+  <div class="step"><b>1. Download</b><p><code>Ghost-Launcher-PPSA99490.zip</code> from the latest release.</p></div>
+  <div class="step"><b>2. Copy it over</b><p>Unzip it and copy the <code>PPSA99490</code> folder to <code>/data/homebrew</code>. ShadowMount+ puts it on your home screen.</p></div>
+  <div class="step"><b>3. Open it</b><p>Pick an app and press Install. Updates show up on their own.</p></div>
+</div>
+<h2>In the launcher</h2>
+<div class="grid">
+<a class="card" href="https://github.com/theghostonline1/Ghost-VR" style="--a:#8466ff;--b:#3d7dff">
+  <span class="suit">PS VR2</span>
+  <img src="v1/art/Ghost-VR/icon.png?v=3df642b17f" alt="" loading="lazy">
+  <strong>Ghost VR</strong>
+  <span class="tag">PS4 PS VR, PC VR, flat PC and Quest games on PS VR2, from one app.</span>
+  <span class="facts">1.4.13  ·  94.5 MB  ·  updated today</span>
+</a><a class="card" href="https://github.com/theghostonline1/PS5VR" style="--a:#2f7fe0;--b:#5ad1ff">
+  <span class="suit">PS VR2</span>
+  <img src="v1/art/PS5VR/icon.png?v=178fe3bb8f" alt="" loading="lazy">
+  <strong>PS5VR</strong>
+  <span class="tag">A VR video player for PS VR2. 180, 360, 3D and up to 8K.</span>
+  <span class="facts">1.3.42  ·  163.8 MB  ·  updated 2 weeks ago</span>
+</a><a class="card" href="https://github.com/theghostonline1/Ghost-Play" style="--a:#8466ff;--b:#d04dff">
+  <span class="suit">Apps</span>
+  <img src="v1/art/Ghost-Play/icon.png?v=eddad3f14e" alt="" loading="lazy">
+  <strong>Ghost Play</strong>
+  <span class="tag">A media player for your files, shares, media servers, IPTV and torrents, with 4K HDR.</span>
+  <span class="facts">1.2.0  ·  26.0 MB  ·  updated 6 weeks ago</span>
+</a><a class="card" href="https://github.com/theghostonline1/Ghost-Stream" style="--a:#ff6f91;--b:#7b4dff">
+  <span class="suit">Apps</span>
+  <img src="v1/art/Ghost-Stream/icon.png?v=9d79785a14" alt="" loading="lazy">
+  <strong>Ghost Stream</strong>
+  <span class="tag">Stream your PS5 to a PC, a Mac or OBS, encoded on the console&#x27;s own hardware.</span>
+  <span class="facts">1.0.2  ·  16.4 MB  ·  updated today</span>
+</a><a class="card" href="https://github.com/theghostonline1/Nuvio-PS5" style="--a:#7b4dff;--b:#2fd4c0">
+  <span class="suit">Apps</span>
+  <img src="v1/art/Nuvio-PS5/icon.png?v=db49b50032" alt="" loading="lazy">
+  <strong>Nuvio PS5</strong>
+  <span class="tag">Nuvio as a PS5 app, with its own 4K HDR player.</span>
+  <span class="facts">1.9.2  ·  30.5 MB  ·  updated today</span>
+</a><a class="card held" href="https://github.com/theghostonline1/PS5-Game-Updater" style="--a:#4a4858;--b:#22212c">
+  <span class="suit">Apps</span>
+  <img src="v1/art/PS5-Game-Updater/icon.png?v=aba921d86b" alt="" loading="lazy">
+  <strong>Game Updater</strong>
+  <span class="tag">Needs fpkg on 13.60</span>
+  <span class="facts">1.1.2  ·  22.7 MB  ·  updated 2 months ago</span>
+</a><a class="card" href="https://github.com/theghostonline1/PS5-LZ4-Compression" style="--a:#2fa862;--b:#0f6b3a">
+  <span class="suit">Apps</span>
+  <img src="v1/art/PS5-LZ4-Compression/icon.png?v=73b938474f" alt="" loading="lazy">
+  <strong>LZ4 Compression</strong>
+  <span class="tag">Shrink your installed games right on the console.</span>
+  <span class="facts">1.6.6  ·  16.3 MB  ·  updated today</span>
+</a><a class="card" href="https://github.com/theghostonline1/Hitman-PS5" style="--a:#e3313a;--b:#7a1118">
+  <span class="suit">Online</span>
+  <img src="v1/art/Hitman-PS5/icon.png?v=2e4fd52170" alt="" loading="lazy">
+  <strong>HITMAN 3 Online</strong>
+  <span class="tag">HITMAN 3 online on a jailbroken PS5, with the server running on the console.</span>
+  <span class="facts">0.5.3  ·  48.5 MB  ·  updated today</span>
+</a><a class="card" href="https://github.com/theghostonline1/007-First-Light-PS5" style="--a:#f0cd72;--b:#a87a25">
+  <span class="suit">Online</span>
+  <img src="v1/art/007-First-Light-PS5/icon.png?v=4c8f7065ac" alt="" loading="lazy">
+  <strong>007 First Light Online</strong>
+  <span class="tag">TacSim, challenges and leaderboards in 007 First Light, with the server inside the payload.</span>
+  <span class="facts">0.4.2  ·  15.1 MB  ·  updated today</span>
+</a><a class="card" href="https://github.com/theghostonline1/GT7-PS5" style="--a:#3d7dff;--b:#ec3446">
+  <span class="suit">Online</span>
+  <img src="v1/art/GT7-PS5/icon.png?v=b96de9c774" alt="" loading="lazy">
+  <strong>GT7 Online</strong>
+  <span class="tag">Gran Turismo 7 online on a jailbroken PS5, with the server running on the console.</span>
+  <span class="facts">0.2.3  ·  15.0 MB  ·  updated today</span>
+</a><a class="card" href="https://github.com/theghostonline1/RDR2-PS5-PORT" style="--a:#e8622c;--b:#7a1420">
+  <span class="suit">Apps</span>
+  <img src="v1/art/RDR2-PS5-PORT/icon.png?v=3a723ea899" alt="" loading="lazy">
+  <strong>RDR2 PS5 PORT</strong>
+  <span class="tag">A free, unofficial mod for your own PS4 copy of Red Dead Redemption 2.</span>
+  <span class="facts">1.1.1  ·  11.5 MB  ·  updated today</span>
+</a>
+</div>
+<footer>
+  <a class="btn" href="https://buymeacoffee.com/theghostonline">Buy Me a Coffee</a>
+  <a class="btn" href="https://ko-fi.com/theghostonline">Ko-fi</a>
+</footer>
+</div>
+</body>
+</html>
