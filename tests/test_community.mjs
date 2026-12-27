@@ -18,7 +18,7 @@ const sign = (payload, key = privateKey) => {
   return JSON.stringify({payload: text, sig: crypto.sign(null, Buffer.from(text), key).toString('hex')});
 };
 const SHA = 'a'.repeat(64);
-const C1 = 'https://theghostonline.dev/launcher/c1/';
+const C1 = 'https://raw.githubusercontent.com/theghostonline1/Launcher-Community/main/';
 const later = new Date(Date.now() + 86400e3).toISOString();
 const CATALOG = {
   community: {pub: PUB, url: `${C1}community.json`, notAfter: later},

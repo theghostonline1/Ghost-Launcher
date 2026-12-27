@@ -73,7 +73,7 @@ function CardBack() {
 
 /** What the card says along its bottom. */
 function lineFor(app, status, job, soon) {
-  if (soon) return {text: 'Planned', color: COLOR.muted};
+  if (soon) return {text: 'Coming soon', color: COLOR.muted};
   if (app.hold) return {text: app.hold, color: COLOR.muted};
   if (job) return {text: job.state === 'running' ? `${Math.round(job.progress * 100)}%` : 'In the queue', color: COLOR.gold};
   if (status?.updatable) return {text: 'Update ready', color: COLOR.gold};

@@ -3,7 +3,7 @@
 # Copyright (C) 2026 theghostonline
 # shots.sh <outdir>: a fresh fake console (tests/fake_console.py), Ghost Launcher's desktop preview, then a
 # screenshot of every screen and state: the deal, the deck turning, Browse and its sections, Search, a project page with an
-# update, the held Game Updater, a real install of PS5VR from theghostonline.dev, the queue, Library and
+# update, the held Game Updater, a real install of PS5VR from GitHub, the queue, Library and
 # Settings. Prints any JavaScript error the run logged.
 set -e
 export SHOTS=${1:?outdir}; mkdir -p "$SHOTS"

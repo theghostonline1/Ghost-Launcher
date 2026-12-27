@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 theghostonline
 // The catalog: every project, its releases and how each asset installs. One signed file
-// (theghostonline.dev/launcher/v1/catalog.json + .sig, Ed25519) that the app trusts only when the
+// (theghostonline1.github.io/Ghost-Launcher/v1/catalog.json + .sig, Ed25519) that the app trusts only when the
 // signature checks out against one of its two keys and its sequence isn't older than the last one it
 // trusted. The app ships a signed copy (resources data/catalog), keeps the newest it has seen in
 // /data/ghostlauncher/catalog, and shows whichever is newest at once while it checks for a newer one.
@@ -15,7 +15,7 @@ import {ICON_ASSETS, HERO_BUNDLED} from '../catalog-art.generated.js';
 // The live key and the offline spare (tools/catalog/sign.mjs pub).
 const KEYS = ['2cdaecda3dd38e91323b63d2f700a1245513f77169af6dc4dcfb892711fbb308',
   '4587d407dbf788bafe68d5b8e6deaef40e175aec6e4d425b4ea1eaa134a57f1e'];
-export const STORE_BASE = 'https://theghostonline.dev/launcher/v1';
+export const STORE_BASE = 'https://theghostonline1.github.io/Ghost-Launcher/v1';
 const SEED = '/app0/data/catalog';
 const CACHE = `${DATA_DIR}/catalog`;
 // A test machine can point the app at another catalog (the Mac preview's stub server).
@@ -279,7 +279,3 @@ export function heroPathOf(app) {
   return app && HERE_HERO.has(app.id) ? `${SEED}/art/${app.id}/hero.jpg` : null;
 }
 const HERE_HERO = new Set(HERO_BUNDLED);
-
-/** The project's page on the site, for QR codes. */
-export const pageOf = app => (app?.origin === 'community' ? repoUrlOf(app) : `https://theghostonline.dev/launcher/${String(app?.id || '').toLowerCase()}/`);
-export const repoUrlOf = app => app?.links?.repo || (app?.repo && !app.repo.startsWith('github:') ? `https://theghostonline.dev/${app.repo}` : null);

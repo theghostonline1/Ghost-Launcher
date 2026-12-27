@@ -45,7 +45,7 @@ first time it starts.
 ## Install
 
 1. Download `Ghost-Launcher-PPSA99490.zip` from the
-   [latest release](https://theghostonline.dev/theghostonline/Ghost-Launcher/releases/latest).
+   [latest release](https://github.com/theghostonline1/Ghost-Launcher/releases/latest).
 2. Unzip it and copy the `PPSA99490` folder to `/data/homebrew/` on the console.
    ShadowMount+ puts it on your home screen.
 3. Open it.
@@ -81,7 +81,7 @@ fetches and patches.
     scripts/get-ps5-react.sh
     python3 tools/release_app.py           # dist/Ghost-Launcher-PPSA99490.zip
 
-The catalog comes from the releases on theghostonline.dev:
+The catalog comes from the releases on GitHub:
 
     node tools/catalog/build.mjs           # tools/catalog/out/catalog.json
     node tools/catalog/sign.mjs sign       # Ed25519, keys in ~/.config/theghostonline
@@ -95,7 +95,7 @@ checks the rules every community app is held to.
 
 If Ghost Launcher saves you a trip to the computer, you can buy me a coffee.
 
-<a href="https://buymeacoffee.com/theghostonline"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-violet.png" alt="Buy Me a Coffee" height="50"></a> <a href="https://ko-fi.com/theghostonline"><img src="https://theghostonline.dev/assets/img/kofi-button.png" alt="Support on Ko-fi" height="50"></a>
+<a href="https://buymeacoffee.com/theghostonline"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-violet.png" alt="Buy Me a Coffee" height="50"></a> <a href="https://ko-fi.com/theghostonline"><img src="https://raw.githubusercontent.com/theghostonline1/.github/main/assets/kofi-button.png" alt="Support on Ko-fi" height="50"></a>
 
 Can't donate? A star or a bug report with your firmware helps too.
 Every release gets posted on Discord, and it's the quickest place to get help: [#ghost-launcher](https://discord.gg/U9zkVYfJMN).

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 theghostonline
-// Community apps: theghostonline.dev/launcher/c1/community.json, made on the server by the launcher
+// Community apps: community.json in the Launcher-Community repo on GitHub, made on the server by the launcher
 // hub (deploy/launcher_hub.py) from developers' GitHub releases. Its key lives on the server, so the
 // console trusts it only because the first-party catalog, signed on the Mac, names that key
 // (catalog.community.pub) and says until when (notAfter).

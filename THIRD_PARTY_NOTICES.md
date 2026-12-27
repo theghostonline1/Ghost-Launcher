@@ -9,5 +9,5 @@ Ghost Launcher is Copyright (C) 2026 theghostonline, GPL-3.0-or-later.
 | Inter and Archivo typefaces | SIL Open Font License 1.1 |
 | stb_vorbis and stb_image | Public domain |
 
-The project icons in `tools/catalog/art` belong to their own projects on theghostonline.dev.
+The project icons in `tools/catalog/art` belong to their own projects.
 The interface sounds and the music are made by `tools/art/gen_sounds.py` and `tools/art/gen_music.py`.

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 theghostonline
-"""Builds theghostonline.dev/launcher/ from the catalog: Ghost Launcher's page with its download and how
+"""Builds theghostonline1.github.io/Ghost-Launcher from the catalog: Ghost Launcher's page with its download and how
 to install it, then every app in the catalog as a card (a fanned deck on a wide screen, a grid on a
 phone), each linking to its repo. A held app (Game Updater until 13.60 has fpkg) shows greyed with why.
 
   python3 tools/site/build_page.py      reads tools/catalog/out/, writes tools/catalog/out/site/ (index.html, v1/ with the
-                                        signed catalog and its art): what theghostonline.dev/launcher/ serves
+                                        signed catalog and its art): what GitHub Pages serves
 """
 import html
 import json
@@ -17,7 +17,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'tools' / 'catalog' / 'out'
 SITE = OUT / 'site'
-FORGE = 'https://theghostonline.dev'
+HOME = 'https://theghostonline.dev'
+SUBMIT = f'{HOME}/launcher/submit'   # the form talks to the hub on the same server
+
+
+def repo_url(repo):
+    return 'https://github.com/' + repo.removeprefix('github:')
+
 LANES = {'apps': 'Apps', 'vr': 'PS VR2', 'online': 'Online'}
 
 e = html.escape
@@ -49,7 +55,7 @@ def card(app, rotate=None):
     style = f'--a:{a};--b:{b}' if not held else '--a:#4a4858;--b:#22212c'
     if rotate is not None:
         style += f';transform:translateX(-50%) rotate({rotate:.2f}deg)'
-    return f'''<a class="card{' held' if held else ''}"{' tabindex="-1"' if rotate is not None else ''} href="{FORGE}/{e(app['repo'])}" style="{style}">
+    return f'''<a class="card{' held' if held else ''}"{' tabindex="-1"' if rotate is not None else ''} href="{e(repo_url(app['repo']))}" style="{style}">
   <span class="suit">{e(LANES.get(app.get('lane'), ''))}</span>
   {f'<img src="v1/{e(icon)}" alt="" loading="lazy">' if icon else ''}
   <strong>{e(app.get('short') or app['name'])}</strong>
@@ -67,7 +73,7 @@ def main():
     featured = [a for a in apps if a['id'] in catalog.get('featured', [])]
     rest = [a for a in apps if a not in featured]
     deck = featured + rest
-    download = f"{FORGE}/{store['repo']}/releases/latest"
+    download = f"{repo_url(store['repo'])}/releases/latest"
     zipname = store['asset']
     version = f" {latest['tag'].lstrip('v')}" if latest else ''
     page = f'''<!doctype html>
@@ -124,7 +130,7 @@ footer {{ margin:70px 0 40px; display:flex; gap:12px; flex-wrap:wrap; color:var(
 </head>
 <body>
 <div class="wrap">
-<nav><a href="{FORGE}/">theghostonline</a><span>/</span><span>Ghost Launcher</span></nav>
+<nav><a href="{HOME}/">theghostonline</a><span>/</span><span>Ghost Launcher</span></nav>
 <section class="hero">
   <img src="v1/{e(icon)}" alt="">
   <div>
@@ -132,9 +138,9 @@ footer {{ margin:70px 0 40px; display:flex; gap:12px; flex-wrap:wrap; color:var(
     <p class="lead">A homebrew store for your PS5. Every theghostonline app plus homebrew from other developers, installed and kept up to date from the console.</p>
     <div class="btns">
       <a class="btn main" href="{download}">Download{e(version)}</a>
-      <a class="btn" href="{FORGE}/{e(store['repo'])}">Source</a>
+      <a class="btn" href="{e(repo_url(store['repo']))}">Source</a>
       <a class="btn" href="https://discord.gg/U9zkVYfJMN">Discord</a>
-      <a class="btn" href="submit/">Add your app</a>
+      <a class="btn" href="{SUBMIT}">Add your app</a>
     </div>
   </div>
 </section>

@@ -9,7 +9,8 @@ import icon6 from '../assets/catalog/PS5-LZ4-Compression.png';
 import icon7 from '../assets/catalog/Hitman-PS5.png';
 import icon8 from '../assets/catalog/007-First-Light-PS5.png';
 import icon9 from '../assets/catalog/GT7-PS5.png';
-import icon10 from '../assets/catalog/Ghost-Launcher.png';
+import icon10 from '../assets/catalog/RDR2-PS5-PORT.png';
+import icon12 from '../assets/catalog/Ghost-Launcher.png';
 
 export const ICON_ASSETS = {
   'Ghost-VR': icon0,
@@ -22,6 +23,7 @@ export const ICON_ASSETS = {
   'Hitman-PS5': icon7,
   '007-First-Light-PS5': icon8,
   'GT7-PS5': icon9,
-  'Ghost-Launcher': icon10,
+  'RDR2-PS5-PORT': icon10,
+  'Ghost-Launcher': icon12,
 };
-export const HERO_BUNDLED = ["Ghost-VR", "PS5VR", "Ghost-Play", "Ghost-Stream", "Nuvio-PS5", "PS5-Game-Updater", "PS5-LZ4-Compression", "Hitman-PS5", "007-First-Light-PS5", "GT7-PS5", "Ghost-Launcher"];
+export const HERO_BUNDLED = ["Ghost-VR", "PS5VR", "Ghost-Play", "Ghost-Stream", "Nuvio-PS5", "PS5-Game-Updater", "PS5-LZ4-Compression", "Hitman-PS5", "007-First-Light-PS5", "GT7-PS5", "RDR2-PS5-PORT", "Ghost-Launcher"];

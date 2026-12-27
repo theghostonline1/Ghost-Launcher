@@ -102,7 +102,7 @@ function Storage() {
 function About() {
   const info = useSyncExternalStore(subscribeCatalog, catalogState);
   const catalog = info.catalog;
-  const checked = info.checking ? 'Checking now' : info.origin === 'live' ? 'Up to date' : info.error ? 'Couldn\'t reach theghostonline.dev' : '';
+  const checked = info.checking ? 'Checking now' : info.origin === 'live' ? 'Up to date' : info.error ? 'Couldn\'t reach GitHub' : '';
   return (
     <View className="gap-[10px]">
       <Row label="Ghost Launcher" note={`Version ${VERSION}`} focusKey="about:version"

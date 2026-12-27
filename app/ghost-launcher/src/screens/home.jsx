@@ -54,7 +54,7 @@ const Info = memo(function Info({item}) {
   if (!item) return null;
   const {app, soon} = item;
   const latest = soon ? null : latestOf(app);
-  const facts = soon ? ['Planned'] : [latest ? showTag(latest.tag) : null, latest ? size(sizeOf(latest)) : null,
+  const facts = soon ? ['Coming soon'] : [latest ? showTag(latest.tag) : null, latest ? size(sizeOf(latest)) : null,
     latest ? `Updated ${ago(latest.date)}` : null, downloads(app) ? `${count(downloads(app))} downloads` : null].filter(Boolean);
   return (
     // No fade: an animated block this wide is composited off screen on every frame of a turn.

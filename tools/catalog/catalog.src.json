@@ -1,10 +1,9 @@
 {
   "schema": 1,
-  "forge": "https://theghostonline.dev",
-  "site": "https://theghostonline.dev/launcher",
+  "site": "https://theghostonline1.github.io/Ghost-Launcher",
   "store": {
     "id": "Ghost-Launcher",
-    "repo": "theghostonline/Ghost-Launcher",
+    "repo": "github:theghostonline1/Ghost-Launcher",
     "titleId": "PPSA99490",
     "asset": "Ghost-Launcher-PPSA99490.zip"
   },
@@ -22,7 +21,7 @@
       "name": "Online"
     }
   ],
-  "community": {"pub": "6f60307a34586491776e521634b1b21f814ebcdada6d19acee04584369a1ef5e", "url": "https://theghostonline.dev/launcher/c1/community.json"},
+  "community": {"pub": "6f60307a34586491776e521634b1b21f814ebcdada6d19acee04584369a1ef5e", "url": "https://raw.githubusercontent.com/theghostonline1/Launcher-Community/main/community.json"},
   "sections": [
     {
       "id": "emulators",
@@ -76,7 +75,7 @@
   "apps": [
     {
       "id": "Ghost-VR",
-      "repo": "theghostonline/Ghost-VR",
+      "repo": "github:theghostonline1/Ghost-VR",
       "name": "Ghost VR",
       "lane": "vr",
       "section": "vr",
@@ -144,12 +143,12 @@
       "selfUpdates": true,
       "links": {
         "discord": "https://discord.gg/EDgef9yqbF",
-        "manual": "https://theghostonline.dev/manual/ghost-vr/"
+        "manual": "https://theghostonline1.github.io/Ghost-VR/"
       }
     },
     {
       "id": "PS5VR",
-      "repo": "theghostonline/PS5VR",
+      "repo": "github:theghostonline1/PS5VR",
       "name": "PS5VR",
       "lane": "vr",
       "section": "vr",
@@ -196,7 +195,7 @@
     },
     {
       "id": "Ghost-Play",
-      "repo": "theghostonline/Ghost-Play",
+      "repo": "github:theghostonline1/Ghost-Play",
       "name": "Ghost Play",
       "lane": "apps",
       "section": "media",
@@ -240,7 +239,7 @@
     },
     {
       "id": "Ghost-Stream",
-      "repo": "theghostonline/Ghost-Stream",
+      "repo": "github:theghostonline1/Ghost-Stream",
       "name": "Ghost Stream",
       "lane": "apps",
       "section": "media",
@@ -298,7 +297,7 @@
     },
     {
       "id": "Nuvio-PS5",
-      "repo": "theghostonline/Nuvio-PS5",
+      "repo": "github:theghostonline1/Nuvio-PS5",
       "name": "Nuvio PS5",
       "lane": "apps",
       "section": "media",
@@ -349,7 +348,7 @@
     },
     {
       "id": "PS5-Game-Updater",
-      "repo": "theghostonline/PS5-Game-Updater",
+      "repo": "github:theghostonline1/PS5-Game-Updater",
       "name": "Game Updater",
       "lane": "apps",
       "section": "tools",
@@ -400,7 +399,7 @@
     },
     {
       "id": "PS5-LZ4-Compression",
-      "repo": "theghostonline/PS5-LZ4-Compression",
+      "repo": "github:theghostonline1/PS5-LZ4-Compression",
       "name": "LZ4 Compression",
       "lane": "apps",
       "section": "tools",
@@ -450,7 +449,7 @@
     },
     {
       "id": "Hitman-PS5",
-      "repo": "theghostonline/Hitman-PS5",
+      "repo": "github:theghostonline1/Hitman-PS5",
       "name": "HITMAN 3 Online",
       "lane": "online",
       "section": "online",
@@ -528,7 +527,7 @@
     },
     {
       "id": "007-First-Light-PS5",
-      "repo": "theghostonline/007-First-Light-PS5",
+      "repo": "github:theghostonline1/007-First-Light-PS5",
       "name": "007 First Light Online",
       "lane": "online",
       "section": "online",
@@ -597,7 +596,7 @@
     },
     {
       "id": "GT7-PS5",
-      "repo": "theghostonline/GT7-PS5",
+      "repo": "github:theghostonline1/GT7-PS5",
       "name": "Gran Turismo 7 Online",
       "short": "GT7 Online",
       "lane": "online",
@@ -663,7 +662,45 @@
         "discord": "https://discord.gg/PU9Er858Qp"
       },
       "titleId": "PPSA99495"
+    },
+    {
+      "id": "RDR2-PS5-PORT",
+      "repo": "github:theghostonline1/RDR2-PS5-PORT",
+      "name": "RDR2 PS5 PORT",
+      "lane": "apps",
+      "section": "games",
+      "origin": "first",
+      "author": "theghostonline",
+      "kind": "app",
+      "titleId": "PPSA91899",
+      "wash": ["#e8622c", "#7a1420"],
+      "tagline": "A free, unofficial mod for your own PS4 copy of Red Dead Redemption 2.",
+      "about": [
+        "60 fps, better graphics, adaptive triggers and a story mode menu for Red Dead Redemption 2, from one app on your home screen.",
+        "It changes the game in memory while it runs, so your game's files stay as they are. Story mode only.",
+        "No game files are included. Not made or endorsed by Rockstar Games, Take-Two or Sony."
+      ],
+      "highlights": [
+        "60 fps, or full 4K with the highest graphics at 30, switched while you play",
+        "The freeze at 60 fps is fixed",
+        "Adaptive triggers for each weapon, and DualSense buttons in the game's hints",
+        "A story mode menu with 17 pages",
+        "Only the PS5 tile on your home screen, if you like"
+      ],
+      "needs": [
+        {"check": "smp"},
+        {"check": "game", "titleIds": ["CUSA08519", "CUSA03041", "CUSA08568"], "label": "Red Dead Redemption 2 (PS4) installed"},
+        {"info": "The plain 1.32 update"}
+      ],
+      "assets": [
+        {"match": "RDR2-PS5-PORT-PPSA91899.zip", "install": "app"},
+        {"match": "rdr2-ps5-port.elf", "install": "skip", "why": "It's inside the app"}
+      ],
+      "links": {"discord": "https://discord.gg/CPMG3FQkbe", "repo": "https://github.com/theghostonline1/RDR2-PS5-PORT"}
     }
   ],
-  "soon": []
+  "soon": [
+    {"id": "Bully-PS5-PORT", "name": "Bully PS5 PORT", "lane": "apps", "section": "games", "wash": ["#5a5a5a", "#1e1e1e"],
+     "tagline": "Coming soon. Bully: Scholarship Edition redesigned for PS5, with PS5 features."}
+  ]
 }

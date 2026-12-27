@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Copyright (C) 2026 theghostonline
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Builds out/catalog.json from catalog.src.json and the live releases on theghostonline.dev:
+// Builds out/catalog.json from catalog.src.json and the live releases on GitHub:
 // tags, dates, sizes, download counts, SHA-256 from each release's SHA256SUMS, and the
 // contentVersion and title ID inside each app zip (read with HTTP Range, cached by SHA-256).
+// moved.json has the dates and download counts the releases had on theghostonline.dev before 2026-12-27.
 // Usage: node tools/catalog/build.mjs [--offline]   (sign afterwards with sign.mjs)
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
 import {mkdir, readFile, writeFile, copyFile, readdir} from 'node:fs/promises';
@@ -21,8 +23,13 @@ const KEEP_RELEASES = 8;
 const src = JSON.parse(await readFile(join(HERE, 'catalog.src.json'), 'utf8'));
 const UA = {'User-Agent': 'ghost-launcher-catalog'};
 
+const moved = JSON.parse(await readFile(join(HERE, 'moved.json'), 'utf8'));
+// With gh's login GitHub answers 5,000 calls an hour, without it 60.
+const LOGIN = (() => { try { return {Authorization: `Bearer ${execFileSync('gh', ['auth', 'token'], {encoding: 'utf8'}).trim()}`}; } catch { return {}; } })();
+
+// A repo is "github:owner/name" (what the app and its community apps use too).
 async function api(path) {
-  const response = await fetch(`${src.forge}/api/v1${path}`, {headers: UA});
+  const response = await fetch(`https://api.github.com${path.replace('/repos/github:', '/repos/')}`, {headers: {...UA, ...LOGIN}});
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   return response.json();
@@ -61,10 +68,11 @@ async function appMeta(asset) {
 }
 
 async function releasesOf(entry) {
-  const list = await api(`/repos/${entry.repo}/releases?limit=${KEEP_RELEASES + 2}`);
+  const list = await api(`/repos/${entry.repo}/releases?per_page=${KEEP_RELEASES + 4}`);
   if (!list) return [];
+  const before = moved[entry.repo.split('/')[1]] || {};
   const out = [];
-  for (const release of list.filter(r => !r.draft).slice(0, KEEP_RELEASES)) {
+  for (const release of list.filter(r => !r.draft && /^v?\d/.test(r.tag_name)).slice(0, KEEP_RELEASES)) {
     const sumsAsset = release.assets.find(a => a.name === 'SHA256SUMS');
     const sums = sumsAsset ? parseSums(await (await fetch(sumsAsset.browser_download_url, {headers: UA})).text()) : {};
     const assets = [];
@@ -88,9 +96,9 @@ async function releasesOf(entry) {
     out.push({
       tag: release.tag_name,
       pre: !!release.prerelease,
-      date: release.published_at,
+      date: before[release.tag_name]?.[0] || release.published_at,
       notes: trimNotes(release.body),
-      downloads: release.assets.reduce((n, a) => n + (a.download_count || 0), 0),
+      downloads: release.assets.reduce((n, a) => n + (a.download_count || 0), before[release.tag_name]?.[1] || 0),
       assets,
     });
   }
@@ -140,7 +148,6 @@ const catalog = {
   schema: src.schema,
   sequence: (previous?.sequence || 0) + 1,
   generated: new Date().toISOString(),
-  forge: src.forge,
   site: src.site,
   lanes: src.lanes,
   sections: src.sections,
